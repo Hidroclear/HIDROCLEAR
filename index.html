@@ -415,6 +415,22 @@
   .resp-bar-relleno { height: 100%; border-radius: 6px; transition: width 0.4s ease; }
   .resp-bar-valor { font-size: 13px; font-weight: 700; color: var(--texto); text-align: right; }
 
+
+  /* Consulta por documento */
+  .cd-grupo { background: #fff; border: 1px solid var(--gris); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
+  .cd-titulo { font-size: 16px; font-weight: 800; color: var(--azul); }
+  .cd-sub { font-size: 12.5px; color: var(--texto-suave); margin: 3px 0 10px; line-height: 1.5; }
+  .cd-tabla-wrap { overflow-x: auto; border: 1px solid var(--gris); border-radius: 8px; }
+  .cd-tabla { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .cd-tabla th { background: #0a2a5e; color: #fff; text-align: left; padding: 8px 10px; white-space: nowrap; }
+  .cd-tabla td { padding: 7px 10px; border-bottom: 1px solid #e0eaf5; vertical-align: top; }
+  .cd-tabla td.num { text-align: right; white-space: nowrap; }
+  .cd-chip { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 700; margin: 1px 4px 1px 0; white-space: nowrap; }
+  .cd-ok { background: #dff5e6; color: #1e8449; } .cd-pend { background: #fff0c2; color: #8a6100; } .cd-canc { background: #f6dede; color: #a93226; } .cd-ent { background: #dcebfa; color: #0a4a8a; } .cd-raro { background: #eee; color: #555; }
+  .cd-detalle summary { cursor: pointer; font-size: 12.5px; color: var(--azul); font-weight: 600; margin-top: 10px; }
+  .cd-parecidos button { border: 1.5px solid var(--gris); background: #fff; border-radius: 8px; padding: 6px 12px; margin: 4px 6px 4px 0; cursor: pointer; font-size: 13px; }
+  .cd-parecidos button:hover { border-color: var(--azul); }
+
   /* Reporte Mínimos y Máximos */
   .mm-params { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 12px; }
   .mm-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px 14px; margin: 8px 0 12px; }
@@ -939,7 +955,23 @@
      filtra por descripción (ver filtrarConsultaModal/buscarCodigoConsultaModal). Los ids se
      conservan de cuando esto era una ventana modal (modalConsulta), que ya no existe. -->
 <div id="seccionConsulta" class="main">
-  <div class="buscador-wrap consulta-filtros">
+  <!-- Solo admin y bodega: alternar entre consultar por código o por documento (factura / boleta / cotización) -->
+  <div class="usr-tabs hidden" id="consultaModos" style="margin-bottom:12px">
+    <button type="button" class="usr-tab activo" id="btnModoCodigo" onclick="cambiarModoConsulta('CODIGO')">🔍 Por código</button>
+    <button type="button" class="usr-tab" id="btnModoDocumento" onclick="cambiarModoConsulta('DOCUMENTO')">🧾 Por documento</button>
+  </div>
+  <div id="consultaDocumento" class="hidden">
+    <div class="buscador-wrap consulta-filtros">
+      <div class="form-field">
+        <label>Número de documento (factura, boleta de salida o cotización)</label>
+        <input type="text" id="consultaDocTexto" placeholder="Ej. 34355" maxlength="40" autocomplete="off" onkeydown="if (event.key === 'Enter') buscarDocumentoConsulta()">
+      </div>
+      <button class="btn-registrar" type="button" id="btnConsultaDoc" onclick="buscarDocumentoConsulta()">Buscar</button>
+      <button class="btn-limpiar" type="button" onclick="limpiarConsultaDocumento()">✕ Limpiar</button>
+    </div>
+    <div id="consultaDocResultado"><div class="mov-consulta-placeholder">Escriba el número de un documento para ver los códigos que estuvieron ligados a él y el estado de sus reservas.</div></div>
+  </div>
+  <div class="buscador-wrap consulta-filtros" id="consultaCodigoFiltros">
     <div class="form-field">
       <label>Código</label>
       <div class="codigo-search-wrap">
@@ -958,7 +990,7 @@
     <button class="btn-limpiar" type="button" onclick="limpiarFiltrosConsultaModal()">✕ Limpiar</button>
     <button class="btn-refresh" type="button" onclick="actualizarConsultaCodigos()" id="btnConsultaRefresh" title="Trae de nuevo el stock desde la hoja (por si otra terminal registró un movimiento)">↻ Actualizar</button>
   </div>
-  <div class="tabla-wrap">
+  <div class="tabla-wrap" id="consultaCodigoTabla">
     <div class="consulta-tabla-wrap">
       <table class="hidden" id="consultaModalTabla">
         <thead><tr><th>Código</th><th>Descripción</th><th>Ubicación</th><th>Stock Ubic.</th><th>Stock Total</th><th>Reservado</th><th>Disponible</th></tr></thead>
@@ -2285,6 +2317,7 @@ function mostrarApp() {
     document.getElementById('btnPedidos').classList.remove('hidden');
   }
   if (usuarioActivo.rol === 'admin' || usuarioActivo.rol === 'bodega') {
+    document.getElementById('consultaModos').classList.remove('hidden');
     document.getElementById('btnPendientes').classList.remove('hidden');
     document.getElementById('btnEtiquetas').classList.remove('hidden');
   }
@@ -2376,6 +2409,8 @@ function mostrarSeccion(seccion, el) {
 
   if (consultaEstabaAbierta && seccion !== 'consulta') {
     limpiarFiltrosConsultaModal();
+    cambiarModoConsulta('CODIGO');
+    limpiarConsultaDocumento();
   }
 
   if (seccion === 'consulta') {
@@ -4579,6 +4614,160 @@ async function confirmarImportarCodigos() {
     btn.disabled = false;
     btn.textContent = '✅ Agregar ' + importarCodigosNuevos.length + (importarCodigosNuevos.length === 1 ? ' código nuevo' : ' códigos nuevos');
   }
+}
+
+// ═══════════════════════════════════════
+// CONSULTA POR DOCUMENTO (factura / boleta de salida / cotización) — solo admin y bodega.
+// El backend (CONSULTA_DOCUMENTO) devuelve los movimientos del historial con ese número y las
+// reservas que siguen pendientes. Una reserva aplicada o cancelada ya no está en RESERVAS (su
+// fila se borra), así que se reconstruye con sus movimientos: SALIDA = salió / aplicada;
+// TRASLADO desde RESERVA = cancelada (el material volvió a su ubicación); TRASLADO hacia RESERVA
+// = se separó el material.
+// ═══════════════════════════════════════
+let consultaDocPeticion = 0;
+
+function cambiarModoConsulta(modo) {
+  const esDoc = modo === 'DOCUMENTO';
+  document.getElementById('consultaDocumento').classList.toggle('hidden', !esDoc);
+  document.getElementById('consultaCodigoFiltros').classList.toggle('hidden', esDoc);
+  document.getElementById('consultaCodigoTabla').classList.toggle('hidden', esDoc);
+  document.getElementById('btnModoCodigo').classList.toggle('activo', !esDoc);
+  document.getElementById('btnModoDocumento').classList.toggle('activo', esDoc);
+  if (esDoc) document.getElementById('consultaDocTexto').focus();
+}
+
+function limpiarConsultaDocumento() {
+  consultaDocPeticion++; // cualquier respuesta que venga en camino se descarta
+  document.getElementById('consultaDocTexto').value = '';
+  document.getElementById('consultaDocResultado').innerHTML = '<div class="mov-consulta-placeholder">Escriba el número de un documento para ver los códigos que estuvieron ligados a él y el estado de sus reservas.</div>';
+  const btn = document.getElementById('btnConsultaDoc');
+  btn.disabled = false; btn.textContent = 'Buscar';
+}
+
+async function buscarDocumentoConsulta(textoForzado) {
+  const inp = document.getElementById('consultaDocTexto');
+  if (typeof textoForzado === 'string') inp.value = textoForzado;
+  const q = inp.value.trim();
+  const out = document.getElementById('consultaDocResultado');
+  if (q.length < 3) { out.innerHTML = '<div class="mov-consulta-placeholder">Escriba al menos 3 caracteres del número de documento.</div>'; return; }
+  const mia = ++consultaDocPeticion;
+  const btn = document.getElementById('btnConsultaDoc');
+  btn.disabled = true; btn.textContent = 'Buscando...';
+  out.innerHTML = '<div class="mov-consulta-placeholder">Buscando el documento…</div>';
+  try {
+    const resp = await fetch(conToken(GS_URL + '?tipo=CONSULTA_DOCUMENTO&q=' + encodeURIComponent(q) + '&t=' + Date.now()));
+    const json = await leerRespuestaBackend(resp);
+    if (mia !== consultaDocPeticion) return;
+    if (json.status !== 'ok') throw new Error(json.mensaje || 'Error desconocido');
+    renderConsultaDocumento(json, q);
+  } catch (err) {
+    if (mia !== consultaDocPeticion) return;
+    out.innerHTML = '<div class="mov-consulta-placeholder" style="color:#c0392b">No se pudo consultar: ' + escHtmlUsr(err.message) + '. Si acaba de actualizar la app, confirme que el Apps Script también se actualizó (nueva versión).</div>';
+  }
+  if (mia === consultaDocPeticion) { btn.disabled = false; btn.textContent = 'Buscar'; }
+}
+
+const CD_ORDEN_TIPO = { 'FACTURA': 0, 'BOLETA SALIDA': 1, 'COTIZACION': 2 };
+function etiquetaTipoDocumento(t) {
+  const x = String(t || '').trim().toUpperCase();
+  if (x === 'FACTURA') return 'Factura';
+  if (x === 'BOLETA SALIDA') return 'Boleta de salida';
+  if (x === 'COTIZACION' || x === 'COTIZACIÓN') return 'Cotización';
+  return x ? x.charAt(0) + x.slice(1).toLowerCase() : 'Otro movimiento (sin tipo de documento)';
+}
+function claveFechaDoc(f) {
+  const m = String(f || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  return m ? Number(m[3]) * 10000 + Number(m[2]) * 100 + Number(m[1]) : 0;
+}
+
+// Arma los grupos (tipo de documento + número) con un resumen por código. Pura: no toca la pantalla.
+function agruparDocumentoConsulta(json) {
+  const grupos = new Map();
+  const norm = x => String(x === undefined || x === null ? '' : x).trim().toUpperCase();
+  const grupo = (tipo, doc) => {
+    const k = norm(tipo) + '|' + norm(doc);
+    if (!grupos.has(k)) grupos.set(k, { tipo: norm(tipo), documento: String(doc || '').trim(), items: new Map(), eventos: [], clientes: new Set(), comerciales: new Set() });
+    return grupos.get(k);
+  };
+  const item = (g, codigo, descripcion) => {
+    const k = norm(codigo);
+    if (!g.items.has(k)) g.items.set(k, { codigo: String(codigo || '').trim(), descripcion: descripcion || '', salio: 0, pendiente: 0, cancelado: 0, reservado: 0, entro: 0 });
+    const it = g.items.get(k);
+    if (!it.descripcion && descripcion) it.descripcion = descripcion;
+    return it;
+  };
+  (json.movimientos || []).forEach(m => {
+    const g = grupo(m.despacho_con, m.documento);
+    const it = item(g, m.codigo, m.descripcion);
+    const desdeReserva = esUbicacionReservaSistema(m.origen), haciaReserva = esUbicacionReservaSistema(m.destino);
+    let etiqueta = m.tipo;
+    if (m.tipo === 'SALIDA') { it.salio += m.cantidad; etiqueta = desdeReserva ? 'Salida (reserva aplicada)' : 'Salida'; }
+    else if (m.tipo === 'INGRESO') { it.entro += m.cantidad; etiqueta = 'Ingreso'; }
+    else if (m.tipo === 'TRASLADO' && haciaReserva) { it.reservado += m.cantidad; etiqueta = 'Material separado para la reserva'; }
+    else if (m.tipo === 'TRASLADO' && desdeReserva) { it.cancelado += m.cantidad; etiqueta = 'Reserva cancelada (material devuelto)'; }
+    else if (m.tipo === 'TRASLADO') { etiqueta = 'Traslado'; }
+    g.eventos.push({ clave: claveFechaDoc(m.fecha), fecha: m.fecha, etiqueta, codigo: m.codigo, cantidad: m.cantidad, de: m.origen, a: m.destino, quien: m.responsable });
+  });
+  (json.reservas || []).forEach(r => {
+    const g = grupo(r.reserva_con, r.documento);
+    const it = item(g, r.codigo, r.descripcion);
+    it.pendiente += r.cantidad;
+    if (r.nombre_cliente) g.clientes.add(r.nombre_cliente);
+    if (r.comercial) g.comerciales.add(r.comercial);
+    g.eventos.push({ clave: claveFechaDoc(r.fecha), fecha: r.fecha, etiqueta: 'Reserva pendiente', codigo: r.codigo, cantidad: r.cantidad, de: r.ubicacion, a: '', quien: r.responsable });
+  });
+  const lista = [...grupos.values()];
+  lista.forEach(g => { g.eventos.sort((a, b) => a.clave - b.clave); g.listaItems = [...g.items.values()]; });
+  lista.sort((a, b) => ((CD_ORDEN_TIPO[a.tipo] !== undefined ? CD_ORDEN_TIPO[a.tipo] : 9) - (CD_ORDEN_TIPO[b.tipo] !== undefined ? CD_ORDEN_TIPO[b.tipo] : 9)) || a.documento.localeCompare(b.documento));
+  return lista;
+}
+
+function chipsEstadoItem(it) {
+  const c = [];
+  if (it.pendiente > 0) c.push('<span class="cd-chip cd-pend">⏳ Reservado, sin entregar</span>');
+  if (it.salio > 0) c.push('<span class="cd-chip cd-ok">✅ Salió</span>');
+  if (it.cancelado > 0) c.push('<span class="cd-chip cd-canc">↩️ Reserva cancelada, devuelto</span>');
+  if (it.entro > 0) c.push('<span class="cd-chip cd-ent">📥 Ingresó</span>');
+  if (!c.length && it.reservado > 0) c.push('<span class="cd-chip cd-raro">⚠️ Se separó material pero no hay reserva activa</span>');
+  return c.join('');
+}
+
+function renderConsultaDocumento(json, q) {
+  const out = document.getElementById('consultaDocResultado');
+  const e = escHtmlUsr;
+  const grupos = agruparDocumentoConsulta(json);
+  if (!grupos.length) {
+    let html = `<div class="mov-consulta-placeholder">No se encontró ningún movimiento ni reserva con el documento <b>${e(q)}</b>.</div>`;
+    const par = json.parecidos || [];
+    if (par.length) {
+      html += '<div class="cd-parecidos" style="text-align:center;margin-bottom:10px"><div style="font-size:12.5px;color:var(--texto-suave);margin-bottom:6px">¿Quiso decir alguno de estos?</div>'
+        + par.map(p => `<button type="button" data-doc="${e(p.documento)}" onclick="buscarDocumentoConsulta(this.dataset.doc)">${e(etiquetaTipoDocumento(p.despacho_con))} ${e(p.documento)}</button>`).join('') + '</div>';
+    }
+    out.innerHTML = html;
+    return;
+  }
+  let html = '';
+  if (json.truncado) html += '<div class="mm-nota">Hay más de 400 movimientos con este número; se muestran los primeros 400. Escriba el número completo para acotar.</div>';
+  grupos.forEach(g => {
+    const its = g.listaItems;
+    const tot = k => its.reduce((s, i) => s + i[k], 0);
+    const hayPend = its.some(i => i.pendiente > 0), hayCanc = its.some(i => i.cancelado > 0), hayEntro = its.some(i => i.entro > 0);
+    const sub = [];
+    if (g.clientes.size) sub.push('Cliente: ' + [...g.clientes].map(e).join(', '));
+    if (g.comerciales.size) sub.push('Comercial: ' + [...g.comerciales].map(e).join(', '));
+    sub.push(`${its.length} código(s)` + (tot('salio') ? ` · salieron ${Math.round(tot('salio') * 100) / 100} unidad(es)` : '') + (tot('pendiente') ? ` · ${Math.round(tot('pendiente') * 100) / 100} reservada(s) sin entregar` : ''));
+    const filas = its.map(i => `<tr><td>${e(i.codigo)}</td><td>${e(i.descripcion)}</td><td class="num">${i.salio || ''}</td>${hayPend ? `<td class="num">${i.pendiente || ''}</td>` : ''}${hayCanc ? `<td class="num">${i.cancelado || ''}</td>` : ''}${hayEntro ? `<td class="num">${i.entro || ''}</td>` : ''}<td>${chipsEstadoItem(i)}</td></tr>`).join('');
+    const ev = g.eventos.map(x => `<tr><td>${e(x.fecha)}</td><td>${e(x.etiqueta)}</td><td>${e(x.codigo)}</td><td class="num">${x.cantidad}</td><td>${e(x.de)}${x.a ? ' → ' + e(x.a) : ''}</td><td>${e(x.quien)}</td></tr>`).join('');
+    html += `<div class="cd-grupo">
+      <div class="cd-titulo">${e(etiquetaTipoDocumento(g.tipo))} ${e(g.documento)}</div>
+      <div class="cd-sub">${sub.join(' · ')}</div>
+      <div class="cd-tabla-wrap"><table class="cd-tabla"><thead><tr><th>Código</th><th>Descripción</th><th>Salió</th>${hayPend ? '<th>Reservado pendiente</th>' : ''}${hayCanc ? '<th>Cancelado</th>' : ''}${hayEntro ? '<th>Ingresó</th>' : ''}<th>Estado</th></tr></thead><tbody>${filas}</tbody></table></div>
+      <details class="cd-detalle"><summary>Ver los ${g.eventos.length} movimiento(s) uno por uno</summary>
+        <div class="cd-tabla-wrap" style="margin-top:8px"><table class="cd-tabla"><thead><tr><th>Fecha</th><th>Qué pasó</th><th>Código</th><th>Cantidad</th><th>De → A</th><th>Registró</th></tr></thead><tbody>${ev}</tbody></table></div>
+      </details>
+    </div>`;
+  });
+  out.innerHTML = html;
 }
 
 // ═══════════════════════════════════════
