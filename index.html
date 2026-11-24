@@ -414,6 +414,20 @@
   .resp-bar-pista { background: var(--gris); border-radius: 6px; height: 16px; overflow: hidden; }
   .resp-bar-relleno { height: 100%; border-radius: 6px; transition: width 0.4s ease; }
   .resp-bar-valor { font-size: 13px; font-weight: 700; color: var(--texto); text-align: right; }
+
+  /* Reporte Mínimos y Máximos */
+  .mm-params { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .mm-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px 14px; margin: 8px 0 12px; }
+  .mm-cats label { font-size: 12.5px; display: flex; flex-direction: column; gap: 3px; color: var(--texto); }
+  .mm-cats input { padding: 6px 8px; border: 1.5px solid var(--gris); border-radius: 6px; font-size: 13px; }
+  .mm-nota { font-size: 12.5px; color: #555; background: #f3f7fc; border-radius: 8px; padding: 10px 12px; margin: 10px 0; line-height: 1.5; }
+  .mm-ayuda { font-size: 12.5px; color: #555; margin-bottom: 10px; line-height: 1.5; }
+  tr.mm-sin td { background: rgb(255,199,206) !important; }
+  tr.mm-bajo td { background: rgb(255,235,156) !important; }
+  tr.mm-sobre td { background: rgb(221,235,247) !important; }
+  .mm-tabla td, .mm-tabla th { white-space: nowrap; }
+  .mm-tabla td.mm-desc { white-space: normal; min-width: 220px; }
+  .mm-tabla td.mm-nota-col { white-space: normal; min-width: 180px; font-size: 12px; color: #555; }
   tr.rep-urgente td { background: rgb(255,199,206) !important; }
   tr.rep-reabastecer td { background: rgb(255,235,156) !important; }
   tr.rep-comprar td { background: rgb(255,165,0) !important; }
@@ -886,6 +900,7 @@
       <button class="sb-subitem" onclick="irAReporte('CONTEO', this)">🧮 Conteo de Inventario</button>
       <button class="sb-subitem" onclick="irAReporte('REABASTOS', this)">🔁 Reabastos</button>
       <button class="sb-subitem" onclick="irAReporte('SUGERIDO', this)">🛍️ Sugerido de Compras</button>
+      <button class="sb-subitem" onclick="irAReporte('MINMAX', this)">📐 Mínimos y Máximos</button>
       <button class="sb-subitem" onclick="irAReporte('RECETA', this)">🧩 Recetas (Componentes)</button>
       <button class="sb-subitem" onclick="irAReporte('CONTEO_CICLICO', this)">🔄 Conteo Cíclico</button>
     </div>
@@ -1401,7 +1416,7 @@
 
 <div id="seccionReportes" class="hidden">
   <div class="rep-wrap">
-    <div id="repPlaceholder" class="rep-placeholder">Elija un reporte del menú lateral: Conteo de Inventario, Reabastos o Sugerido de Compras.</div>
+    <div id="repPlaceholder" class="rep-placeholder">Elija un reporte del menú lateral: Conteo de Inventario, Reabastos, Sugerido de Compras o Mínimos y Máximos.</div>
     <div id="repContenido" class="hidden">
       <div class="rep-header" id="repTituloActual"></div>
 
@@ -1619,6 +1634,49 @@
           <table>
             <thead><tr><th>Código</th><th>Descripción</th><th>Categoría</th><th>Stock Actual</th><th>Total Salidas</th><th>Prom. Mensual</th><th>Sugerido Compra</th><th>Estado</th></tr></thead>
             <tbody id="sugeridoTbody"><tr><td colspan="8" class="rep-vacio">Elija una categoría y presione Generar.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- MÍNIMOS Y MÁXIMOS -->
+      <div class="rep-panel hidden" id="repMinMax">
+        <div class="mm-ayuda">Calcula el mínimo (cuándo pedir) y el máximo (hasta cuánto pedir) de cada código con el consumo real de sus salidas. El <b>mínimo</b> cubre el consumo durante el tiempo que tarda en llegar la importación más un colchón de seguridad (mayor en los códigos que más se mueven). El <b>máximo</b> es el mínimo más los meses de compra que usted elija. Sí cuentan como consumo las salidas automáticas que genera una receta al fabricar (aparecen en la columna "De receta"); no se cuentan los ajustes de inventario ni los traslados. <b>No considera pedidos que ya vengan en camino.</b></div>
+        <div class="mm-params">
+          <div class="form-field"><label>Tiempo de reposición general (días)</label><input type="number" id="mmLtGeneral" min="1" max="400" value="90"></div>
+          <div class="form-field"><label>Meses que cubre cada compra (para el máximo)</label><input type="number" id="mmCobertura" min="0.5" max="24" step="0.5" value="3"></div>
+          <div class="form-field"><label>Historial desde (mes)</label><input type="month" id="mmDesde"></div>
+        </div>
+        <details style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:600;font-size:13.5px">Tiempo de reposición por categoría (opcional — vacío usa el general)</summary>
+          <div class="mm-cats" id="mmCats"></div>
+        </details>
+        <div class="rep-filtros">
+          <div class="form-field"><label>Categoría</label><select id="mmCategoria"><option value="">TODAS</option></select></div>
+          <div class="form-field"><label>Mostrar</label>
+            <select id="mmFiltroEstado">
+              <option value="">Todos</option>
+              <option value="COMPRAR">Solo los que hay que comprar</option>
+              <option value="SOBRE">Solo los que están sobre el máximo</option>
+            </select>
+          </div>
+          <div class="form-field"><label>Demanda</label>
+            <select id="mmFiltroDemanda">
+              <option value="">Regular y esporádica</option>
+              <option value="REGULAR">Solo regular</option>
+              <option value="ESPORADICO">Solo esporádica</option>
+            </select>
+          </div>
+          <div class="form-field"><label style="display:flex;gap:6px;align-items:center;margin-top:22px"><input type="checkbox" id="mmSinConsumo"> Incluir códigos sin consumo</label></div>
+          <button class="btn-registrar" type="button" onclick="generarMinMax()">Generar</button>
+        </div>
+        <div class="rep-acciones">
+          <button class="btn-limpiar" type="button" onclick="exportarReporteActual()">⬇️ Exportar CSV</button>
+          <button class="btn-limpiar" type="button" onclick="imprimirReporte()">🖨️ Imprimir</button>
+        </div>
+        <div class="mm-nota hidden" id="mmResumen"></div>
+        <div class="rep-tabla-wrap">
+          <table class="mm-tabla">
+            <thead><tr><th>Código</th><th>Descripción</th><th>Categoría</th><th>Clase</th><th>Demanda</th><th>Meses con salida</th><th>Consumo mensual</th><th>De receta (mensual)</th><th>Reposición (días)</th><th>Mínimo</th><th>Máximo</th><th>Disponible</th><th>Estado</th><th>Sugerido pedir</th><th>Nota</th></tr></thead>
+            <tbody id="mmTbody"><tr><td colspan="15" class="rep-vacio">Ajuste los parámetros y presione Generar.</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -2141,9 +2199,9 @@ let datosReportesCargados = false;
 let movimientosHistorial = [];
 let reservasDetalleReportes = [];
 let reporteResultadosActuales = [];
-let filtrosReporteListos = { RESUMEN: true, EXISTENCIAS: true, CONTEO: false, REABASTOS: false, SUGERIDO: false, RECETA: true, CONTEO_CICLICO: false };
-const PANEL_REPORTE = { RESUMEN: 'repResumen', RESPONSABLE: 'repResponsable', EXISTENCIAS: 'repExistencias', CONTEO: 'repConteo', REABASTOS: 'repReabastos', SUGERIDO: 'repSugerido', RECETA: 'repReceta', CONTEO_CICLICO: 'repConteoCiclico' };
-const TITULO_REPORTE = { RESUMEN: '📅 Resumen Mensual de Movimientos', RESPONSABLE: '👤 Ingresos y Salidas por Responsable', EXISTENCIAS: '📦 Existencias de Inventario', CONTEO: '🧮 Reporte de Conteo de Inventario', REABASTOS: '🔁 Reabastecimiento de Ubicaciones', SUGERIDO: '🛍️ Sugerido de Compras', RECETA: '🧩 Consulta de Recetas (Componentes)', CONTEO_CICLICO: '🔄 Conteo Cíclico (Diferencias de Inventario)' };
+let filtrosReporteListos = { RESUMEN: true, EXISTENCIAS: true, CONTEO: false, REABASTOS: false, SUGERIDO: false, MINMAX: false, RECETA: true, CONTEO_CICLICO: false };
+const PANEL_REPORTE = { RESUMEN: 'repResumen', RESPONSABLE: 'repResponsable', EXISTENCIAS: 'repExistencias', CONTEO: 'repConteo', REABASTOS: 'repReabastos', SUGERIDO: 'repSugerido', MINMAX: 'repMinMax', RECETA: 'repReceta', CONTEO_CICLICO: 'repConteoCiclico' };
+const TITULO_REPORTE = { RESUMEN: '📅 Resumen Mensual de Movimientos', RESPONSABLE: '👤 Ingresos y Salidas por Responsable', EXISTENCIAS: '📦 Existencias de Inventario', CONTEO: '🧮 Reporte de Conteo de Inventario', REABASTOS: '🔁 Reabastecimiento de Ubicaciones', SUGERIDO: '🛍️ Sugerido de Compras', MINMAX: '📐 Mínimos y Máximos', RECETA: '🧩 Consulta de Recetas (Componentes)', CONTEO_CICLICO: '🔄 Conteo Cíclico (Diferencias de Inventario)' };
 let datosRecetas = [];
 let datosRecetasCargados = false;
 let datosRecetasError = false;
@@ -6092,6 +6150,8 @@ function prepararFiltrosReporte(tipo) {
     document.getElementById('reabastosCategoria').innerHTML = '<option value="">Seleccione...</option>' + categorias.map(c => `<option value="${c}">${c}</option>`).join('');
   } else if (tipo === 'SUGERIDO') {
     document.getElementById('sugeridoCategoria').innerHTML = '<option value="">Seleccione...</option>' + categorias.map(c => `<option value="${c}">${c}</option>`).join('');
+  } else if (tipo === 'MINMAX') {
+    prepararPanelMinMax(categorias);
   } else if (tipo === 'CONTEO_CICLICO') {
     document.getElementById('conteoCiclicoCategoria').innerHTML = '<option value="">TODAS</option>' + categorias.map(c => `<option value="${c}">${c}</option>`).join('');
   }
@@ -7267,6 +7327,242 @@ function renderTablaReabastos(filas) {
   }).join('');
 }
 
+// ═══════════════════════════════════════
+// REPORTE MÍNIMOS Y MÁXIMOS
+// ═══════════════════════════════════════
+// Lógica pura (sin tocar la pantalla) para poder probarla con datos de prueba.
+//  - Consumo = SALIDAS del historial, SIN los ajustes de inventario / mermas / cambios ni los
+//    traslados (no son consumo real).
+//  - Ventana de historial: por defecto desde el primer mes en que la app ya se usaba de verdad
+//    (≥100 salidas en el mes), para que los pocos movimientos sueltos de meses anteriores no
+//    diluyan el promedio. El usuario puede fijar otro mes.
+//  - Mínimo = consumo durante el tiempo de reposición + seguridad, con seguridad = z·σ·√(LT/30)
+//    (z=1.65/1.28/0.84 para clase A/B/C según líneas de salida), limitada a 1× el consumo durante
+//    el tiempo de reposición para que un pico aislado no dispare el mínimo.
+//  - Máximo = mínimo + consumo mensual × meses que cubre cada compra.
+const MM_Z = { A: 1.65, B: 1.28, C: 0.84 };
+const MM_DOC_NO_CONSUMO = /^(AJUSTE|INVENTARIO|MALOS|CAMBIO)/;
+
+function mmNormalizarTexto(t) {
+  return String(t === undefined || t === null ? '' : t).trim().toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+}
+
+function mmEsConsumo(m) {
+  if (m.tipo !== 'SALIDA') return false;
+  if (MM_DOC_NO_CONSUMO.test(mmNormalizarTexto(m.documento))) return false;
+  if (mmNormalizarTexto(m.despacho_con) === 'TRASLADO') return false;
+  return true;
+}
+
+function calcularMinMax(entrada) {
+  const hoy = entrada.hoy || new Date();
+  const mesHoy = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0');
+  const diasMesHoy = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate();
+  const movs = entrada.movimientos || [];
+  const ltGeneral = Number(entrada.ltGeneral) > 0 ? Number(entrada.ltGeneral) : 90;
+  const ltCat = entrada.ltCategoria || {};
+  const cobertura = Number(entrada.cobertura) >= 0 ? Number(entrada.cobertura) : 3;
+
+  // 1) Salidas que sí son consumo, con su mes.
+  let excluidas = 0;
+  const consumo = [];
+  movs.forEach(m => {
+    if (m.tipo !== 'SALIDA') return;
+    if (!mmEsConsumo(m)) { excluidas++; return; }
+    const mes = mesDeFechaHistorial(m.fecha);
+    const cant = Number(m.cantidad);
+    if (!mes || !(cant > 0)) return;
+    consumo.push({ codigo: mmNormalizarTexto(m.codigo), mes, cant, rec: mmNormalizarTexto(m.proveedor) === 'RECETA' });
+  });
+
+  // 2) Mes de inicio de la ventana.
+  const lineasPorMes = {};
+  consumo.forEach(c => { lineasPorMes[c.mes] = (lineasPorMes[c.mes] || 0) + 1; });
+  const mesesOrden = Object.keys(lineasPorMes).sort();
+  let desde = /^\d{4}-\d{2}$/.test(entrada.desde || '') ? entrada.desde : null;
+  let desdeAuto = false;
+  if (!desde) {
+    desde = mesesOrden.find(k => lineasPorMes[k] >= 100 && k <= mesHoy) || mesesOrden[0] || mesHoy;
+    desdeAuto = true;
+  }
+  const ventana = consumo.filter(c => c.mes >= desde && c.mes <= mesHoy);
+
+  // Meses completos de la ventana (sin el mes en curso, que está a medias) y meses equivalentes.
+  const mesesCompletos = [];
+  {
+    let [a, m] = desde.split('-').map(Number);
+    while (a + '-' + String(m).padStart(2, '0') < mesHoy) {
+      mesesCompletos.push(a + '-' + String(m).padStart(2, '0'));
+      m++; if (m > 12) { m = 1; a++; }
+    }
+  }
+  const mesesVentana = Math.max(1, mesesCompletos.length + Math.min(1, hoy.getDate() / diasMesHoy));
+  const mesesCalendario = mesesCompletos.length + 1; // para "meses con salida de N"
+
+  // 3) Consumo por código.
+  const porCodigo = {};
+  ventana.forEach(c => {
+    const o = porCodigo[c.codigo] || (porCodigo[c.codigo] = { total: 0, lineas: 0, meses: {}, fraccion: false, receta: 0 });
+    o.total += c.cant; o.lineas++;
+    if (c.rec) o.receta += c.cant;
+    o.meses[c.mes] = (o.meses[c.mes] || 0) + c.cant;
+    if (Math.abs(c.cant - Math.round(c.cant)) > 1e-9) o.fraccion = true;
+  });
+
+  // 4) Clase ABC por líneas de salida (rotación).
+  const orden = Object.keys(porCodigo).sort((x, y) => porCodigo[y].lineas - porCodigo[x].lineas || (x < y ? -1 : 1));
+  const totalLineas = orden.reduce((s, k) => s + porCodigo[k].lineas, 0) || 1;
+  let acum = 0;
+  orden.forEach(k => {
+    const antes = acum / totalLineas;
+    acum += porCodigo[k].lineas;
+    porCodigo[k].clase = antes < 0.80 ? 'A' : (antes < 0.95 ? 'B' : 'C');
+  });
+
+  // 5) Inventario por código (sin INCOMPLETO) y reservas.
+  const inv = {};
+  (entrada.inventario || []).forEach(d => {
+    const k = mmNormalizarTexto(d.codigo);
+    if (!k) return;
+    const o = inv[k] || (inv[k] = { codigo: String(d.codigo).trim(), descripcion: '', categoria: '', stock: 0 });
+    if (!o.descripcion && d.descripcion) o.descripcion = d.descripcion;
+    if (!o.categoria && d.categoria) o.categoria = d.categoria;
+    if (!entrada.esIncompleto(d.bodega)) o.stock += Number(d.stock) > 0 ? Number(d.stock) : 0;
+  });
+  const reservado = {};
+  Object.keys(entrada.reservas || {}).forEach(k => { reservado[mmNormalizarTexto(k)] = (reservado[mmNormalizarTexto(k)] || 0) + (Number(entrada.reservas[k]) || 0); });
+  (entrada.catalogo || []).forEach(c => {
+    const k = mmNormalizarTexto(c.codigo);
+    if (k && !inv[k]) inv[k] = { codigo: String(c.codigo).trim(), descripcion: c.descripcion || '', categoria: c.categoria || '', stock: 0 };
+    else if (k && inv[k] && !inv[k].categoria) inv[k].categoria = c.categoria || '';
+  });
+
+  // 6) Fila por código.
+  const filas = [];
+  const claves = new Set(Object.keys(porCodigo));
+  if (entrada.incluirSinConsumo) Object.keys(inv).forEach(k => claves.add(k));
+  claves.forEach(k => {
+    const c = porCodigo[k];
+    const i = inv[k] || { codigo: k, descripcion: '', categoria: '', stock: 0 };
+    const lt = Number(ltCat[i.categoria]) > 0 ? Number(ltCat[i.categoria]) : ltGeneral;
+    const paso = (c && c.fraccion) ? 0.1 : 1;
+    const redondear = v => Math.ceil(v / paso - 1e-9) * paso;
+    const limpio = v => Math.round(v * 100) / 100;
+    const disponible = Math.max(0, limpio(i.stock - (reservado[k] || 0)));
+    const base = { codigo: i.codigo, descripcion: i.descripcion, categoria: i.categoria, ltDias: lt, disponible };
+    if (!c) {
+      filas.push(Object.assign(base, { clase: '', demanda: '', mesesConSalida: 0, mesesCalendario, consumoMensual: 0, consumoReceta: 0, minimo: 0, maximo: 0, estado: 'SIN CONSUMO', sugerido: 0, nota: '' }));
+      return;
+    }
+    const mensual = c.total / mesesVentana;
+    const mesesConSalida = Object.keys(c.meses).length;
+    const regular = mesesConSalida >= Math.max(3, Math.ceil(mesesCalendario * 0.5));
+    // variabilidad con los meses completos de la ventana (los que no tuvieron salida cuentan 0)
+    let sigma, pocoHistorial = false;
+    if (mesesCompletos.length >= 3) {
+      const vals = mesesCompletos.map(m => c.meses[m] || 0);
+      const med = vals.reduce((a, b) => a + b, 0) / vals.length;
+      sigma = Math.sqrt(vals.reduce((a, b) => a + (b - med) * (b - med), 0) / vals.length);
+    } else { sigma = mensual; pocoHistorial = true; }
+    const factorLT = lt / 30;
+    const demandaLT = mensual * factorLT;
+    const seguridad = Math.min(MM_Z[c.clase] * sigma * Math.sqrt(factorLT), demandaLT);
+    const minimo = redondear(demandaLT + seguridad);
+    let maximo = redondear(demandaLT + seguridad + mensual * cobertura);
+    if (maximo < minimo + paso) maximo = limpio(minimo + paso);
+    let estado;
+    if (disponible <= 0) estado = 'SIN STOCK';
+    else if (disponible < minimo) estado = 'BAJO MÍNIMO';
+    else if (disponible > maximo) estado = 'SOBRE MÁXIMO';
+    else estado = 'OK';
+    const sugerido = (estado === 'SIN STOCK' || estado === 'BAJO MÍNIMO') ? limpio(redondear(maximo - disponible)) : 0;
+    const notas = [];
+    if (!regular) notas.push('Esporádico: se movió en pocos meses, revisar a criterio');
+    if (pocoHistorial) notas.push('Poco historial');
+    const mayor = Math.max.apply(null, Object.values(c.meses));
+    if (mesesConSalida >= 2 && mayor / c.total >= 0.6) notas.push('Un solo mes concentra ' + Math.round(mayor / c.total * 100) + '% del consumo');
+    if (c.lineas === 1) notas.push('Una sola salida en el período');
+    filas.push(Object.assign(base, { clase: c.clase, demanda: regular ? 'Regular' : 'Esporádica', mesesConSalida, mesesCalendario, consumoMensual: limpio(mensual), consumoReceta: limpio(c.receta / mesesVentana), minimo: limpio(minimo), maximo: limpio(maximo), estado, sugerido, nota: notas.join(' · ') }));
+  });
+
+  const peso = { 'SIN STOCK': 0, 'BAJO MÍNIMO': 1, 'SOBRE MÁXIMO': 2, 'OK': 3, 'SIN CONSUMO': 4 };
+  filas.sort((a, b) => (peso[a.estado] - peso[b.estado]) || String(a.codigo).localeCompare(String(b.codigo)));
+  return {
+    filas,
+    resumen: { desde, desdeAuto, mesesVentana: Math.round(mesesVentana * 10) / 10, salidasConsideradas: ventana.length, salidasReceta: ventana.filter(c => c.rec).length, unidadesReceta: Math.round(ventana.filter(c => c.rec).reduce((a, c) => a + c.cant, 0) * 100) / 100, excluidas, codigosConConsumo: orden.length }
+  };
+}
+
+const MM_CLAVE_PARAMS = 'hc_minmax_params';
+function mmLeerParamsGuardados() {
+  try { return JSON.parse(localStorage.getItem(MM_CLAVE_PARAMS) || '{}') || {}; } catch (e) { return {}; }
+}
+function mmGuardarParams(p) {
+  try { localStorage.setItem(MM_CLAVE_PARAMS, JSON.stringify(p)); } catch (e) { /* sin almacenamiento: se usan los valores por defecto la próxima vez */ }
+}
+
+function prepararPanelMinMax(categorias) {
+  const g = mmLeerParamsGuardados();
+  if (g.ltGeneral) document.getElementById('mmLtGeneral').value = g.ltGeneral;
+  if (g.cobertura) document.getElementById('mmCobertura').value = g.cobertura;
+  if (g.desde) document.getElementById('mmDesde').value = g.desde;
+  document.getElementById('mmCategoria').innerHTML = '<option value="">TODAS</option>' + categorias.map(c => `<option value="${escHtmlUsr(c)}">${escHtmlUsr(c)}</option>`).join('');
+  document.getElementById('mmCats').innerHTML = categorias.map((c, i) => `<label>${escHtmlUsr(c)}<input type="number" min="1" max="400" placeholder="general" data-categoria="${escHtmlUsr(c)}" value="${(g.ltCategoria && g.ltCategoria[c]) || ''}"></label>`).join('');
+}
+
+function leerParametrosMinMax() {
+  const ltCategoria = {};
+  document.querySelectorAll('#mmCats input').forEach(inp => {
+    const v = Number(inp.value);
+    if (v > 0) ltCategoria[inp.dataset.categoria] = v;
+  });
+  return {
+    ltGeneral: Number(document.getElementById('mmLtGeneral').value),
+    cobertura: Number(document.getElementById('mmCobertura').value),
+    desde: document.getElementById('mmDesde').value,
+    ltCategoria
+  };
+}
+
+function generarMinMax() {
+  if (!datosReportesCargados) { alert('El historial de movimientos todavía se está cargando. Espere unos segundos y vuelva a presionar Generar.'); return; }
+  const p = leerParametrosMinMax();
+  if (!(p.ltGeneral > 0)) { alert('Escriba el tiempo de reposición general en días (por ejemplo 90).'); return; }
+  if (!(p.cobertura >= 0)) { alert('Escriba cuántos meses cubre cada compra (por ejemplo 3).'); return; }
+  mmGuardarParams(p);
+  const categoria = document.getElementById('mmCategoria').value;
+  const filtroEstado = document.getElementById('mmFiltroEstado').value;
+  const filtroDemanda = document.getElementById('mmFiltroDemanda').value;
+  const r = calcularMinMax({
+    movimientos: movimientosHistorial, inventario: datosInventario, catalogo: datosCodigos, reservas: reservasPorCodigo,
+    esIncompleto: esUbicacionIncompleto,
+    ltGeneral: p.ltGeneral, ltCategoria: p.ltCategoria, cobertura: p.cobertura, desde: p.desde,
+    incluirSinConsumo: document.getElementById('mmSinConsumo').checked, hoy: new Date()
+  });
+  let filas = r.filas.filter(f => !categoria || f.categoria === categoria);
+  if (filtroEstado === 'COMPRAR') filas = filas.filter(f => f.estado === 'SIN STOCK' || f.estado === 'BAJO MÍNIMO');
+  if (filtroEstado === 'SOBRE') filas = filas.filter(f => f.estado === 'SOBRE MÁXIMO');
+  if (filtroDemanda === 'REGULAR') filas = filas.filter(f => f.demanda === 'Regular');
+  if (filtroDemanda === 'ESPORADICO') filas = filas.filter(f => f.demanda === 'Esporádica');
+  reporteResultadosActuales = filas;
+  const res = r.resumen;
+  const nBajo = filas.filter(f => f.estado === 'SIN STOCK' || f.estado === 'BAJO MÍNIMO').length;
+  const cuadro = document.getElementById('mmResumen');
+  cuadro.innerHTML = `Historial usado: desde <b>${res.desde}</b>${res.desdeAuto ? ' (detectado automáticamente)' : ''} hasta hoy (≈ ${res.mesesVentana} meses). ${res.salidasConsideradas} salidas contadas como consumo de ${res.codigosConConsumo} códigos, <b>incluidas ${res.salidasReceta} salidas automáticas por receta</b> (${res.unidadesReceta} unidades); ${res.excluidas} movimientos de salida no se cuentan (ajustes de inventario, mermas, cambios, traslados). Mostrando ${filas.length} códigos, <b>${nBajo}</b> por debajo del mínimo. Recuerde: no considera pedidos que ya vengan en camino.`;
+  cuadro.classList.remove('hidden');
+  renderTablaMinMax(filas);
+}
+
+function renderTablaMinMax(filas) {
+  const tbody = document.getElementById('mmTbody');
+  if (!filas.length) { tbody.innerHTML = '<tr><td colspan="15" class="rep-vacio">No hay códigos con estos filtros.</td></tr>'; return; }
+  const e = escHtmlUsr;
+  tbody.innerHTML = filas.map(f => {
+    const clase = f.estado === 'SIN STOCK' ? 'mm-sin' : (f.estado === 'BAJO MÍNIMO' ? 'mm-bajo' : (f.estado === 'SOBRE MÁXIMO' ? 'mm-sobre' : ''));
+    return `<tr class="${clase}"><td>${e(f.codigo)}</td><td class="mm-desc">${e(f.descripcion)}</td><td>${e(f.categoria)}</td><td>${f.clase}</td><td>${f.demanda}</td><td>${f.mesesConSalida} de ${f.mesesCalendario}</td><td>${f.consumoMensual}</td><td>${f.consumoReceta || ''}</td><td>${f.ltDias}</td><td><b>${f.minimo}</b></td><td><b>${f.maximo}</b></td><td>${f.disponible}</td><td>${f.estado}</td><td><b>${f.sugerido || ''}</b></td><td class="mm-nota-col">${e(f.nota)}</td></tr>`;
+  }).join('');
+}
+
 function generarSugerido() {
   const categoria = document.getElementById('sugeridoCategoria').value;
   if (!categoria) { alert('Seleccione una categoría.'); return; }
@@ -7362,6 +7658,12 @@ function exportarReporteActual() {
       reporteResultadosActuales.map(f => [f.codigo, f.descripcion, f.categoria, f.stockActual, f.totalSalidas, f.promMensual, f.sugerido, f.estado]),
       'sugerido_compras_' + hoy + '.csv'
     );
+  } else if (tipoReporteActual === 'MINMAX') {
+    exportarCSV(
+      ['CODIGO', 'DESCRIPCION', 'CATEGORIA', 'CLASE', 'DEMANDA', 'MESES CON SALIDA', 'MESES DEL PERIODO', 'CONSUMO MENSUAL', 'DE RECETA (MENSUAL)', 'REPOSICION (DIAS)', 'MINIMO', 'MAXIMO', 'DISPONIBLE', 'ESTADO', 'SUGERIDO PEDIR', 'NOTA'],
+      reporteResultadosActuales.map(f => [f.codigo, f.descripcion, f.categoria, f.clase, f.demanda, f.mesesConSalida, f.mesesCalendario, f.consumoMensual, f.consumoReceta, f.ltDias, f.minimo, f.maximo, f.disponible, f.estado, f.sugerido, f.nota]),
+      'minimos_maximos_' + hoy + '.csv'
+    );
   } else if (tipoReporteActual === 'RECETA') {
     const codigoProd = document.getElementById('recetaCodigoBuscar').value.trim().toUpperCase();
     exportarCSV(
@@ -7391,6 +7693,10 @@ function imprimirReporte() {
     titulo = 'Sugerido de Compras';
     headers = ['Código', 'Descripción', 'Categoría', 'Stock Actual', 'Total Salidas', 'Prom. Mensual', 'Sugerido Compra', 'Estado'];
     filasHtml = reporteResultadosActuales.map(f => `<tr><td>${f.codigo}</td><td>${f.descripcion}</td><td>${f.categoria}</td><td>${f.stockActual}</td><td>${f.totalSalidas}</td><td>${f.promMensual}</td><td>${f.sugerido}</td><td>${f.estado}</td></tr>`).join('');
+  } else if (tipoReporteActual === 'MINMAX') {
+    titulo = 'Mínimos y Máximos';
+    headers = ['Código', 'Descripción', 'Categoría', 'Clase', 'Demanda', 'Meses c/ salida', 'Consumo mensual', 'De receta (mensual)', 'Reposición (días)', 'Mínimo', 'Máximo', 'Disponible', 'Estado', 'Sugerido pedir'];
+    filasHtml = reporteResultadosActuales.map(f => `<tr><td>${escHtmlUsr(f.codigo)}</td><td>${escHtmlUsr(f.descripcion)}</td><td>${escHtmlUsr(f.categoria)}</td><td>${f.clase}</td><td>${f.demanda}</td><td>${f.mesesConSalida} de ${f.mesesCalendario}</td><td>${f.consumoMensual}</td><td>${f.consumoReceta || ''}</td><td>${f.ltDias}</td><td>${f.minimo}</td><td>${f.maximo}</td><td>${f.disponible}</td><td>${f.estado}</td><td>${f.sugerido || ''}</td></tr>`).join('');
   } else if (tipoReporteActual === 'RECETA') {
     titulo = document.getElementById('recetaTituloProducto').textContent || 'Receta';
     headers = ['Código Componente', 'Descripción', 'Cantidad por Unidad', 'Cantidad Necesaria'];
@@ -7400,7 +7706,7 @@ function imprimirReporte() {
   // Jimmy pidió específicamente para CONTEO que las filas salieran "tipo Excel" (menos altas,
   // columnas más anchas) — ver el comentario junto a .print-tabla-compacta en el CSS. Se deja
   // así, sin tocar el <table> de los otros 3 reportes que comparten imprimirReporte().
-  const claseTablaExtra = tipoReporteActual === 'CONTEO' ? ' print-tabla-compacta' : '';
+  const claseTablaExtra = (tipoReporteActual === 'CONTEO' || tipoReporteActual === 'MINMAX') ? ' print-tabla-compacta' : '';
 
   const printArea = document.getElementById('printAreaReporte');
   printArea.innerHTML = `
@@ -7423,7 +7729,7 @@ function imprimirReporte() {
   // siguiente reporte (de otro tipo) no salga también en horizontal por error.
   document.querySelectorAll('#estiloPaginaReporteConteo').forEach(el => el.remove());
   let estiloPaginaConteo = null;
-  if (tipoReporteActual === 'CONTEO') {
+  if (tipoReporteActual === 'CONTEO' || tipoReporteActual === 'MINMAX') {
     estiloPaginaConteo = document.createElement('style');
     estiloPaginaConteo.id = 'estiloPaginaReporteConteo';
     estiloPaginaConteo.textContent = '@page { size: landscape; margin: 10mm; }';
