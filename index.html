@@ -898,22 +898,23 @@
   .cf-pend-lista { font-size: 12.5px; color: var(--texto-suave); line-height: 1.6; word-break: break-word; }
   .cf-tabla-scroll { max-height: 55vh; overflow: auto; border-radius: 10px; border: 1px solid #e0eaf5; }
 
-  /* Hoja de conteo impresa (una hoja = una página horizontal) */
+  /* Hoja de conteo impresa (una hoja = una página VERTICAL con 35 líneas) */
   .cf-hoja { page-break-inside: avoid; break-inside: avoid; }
-  .cf-hoja-cab { display: flex; align-items: center; justify-content: space-between; gap: 14px; border-bottom: 3px solid #0a2a5e; padding-bottom: 6px; margin-bottom: 6px; }
-  .cf-hoja-cab .cf-logo { font-size: 20px; font-weight: 900; color: #0a2a5e; }
+  .cf-hoja-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 2px solid #0a2a5e; padding-bottom: 3px; margin-bottom: 3px; }
+  .cf-hoja-cab .cf-logo { font-size: 17px; font-weight: 900; color: #0a2a5e; line-height: 1.1; }
   .cf-hoja-cab .cf-logo span { color: #00aaff; }
-  .cf-hoja-cab .cf-titulo { font-size: 11px; color: #333; }
-  .cf-hoja-id { font-size: 30px; font-weight: 900; color: #0a2a5e; letter-spacing: 2px; text-align: right; line-height: 1; }
-  .cf-hoja-id small { display: block; font-size: 10px; font-weight: 600; color: #555; letter-spacing: 0; }
-  .cf-hoja-meta { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 6px; gap: 12px; }
-  .cf-hoja-tabla { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11px; }
-  .cf-hoja-tabla th { background: #0a2a5e; color: #fff; padding: 3px 5px; text-align: left; font-size: 10.5px; }
-  .cf-hoja-tabla td { height: 7mm; padding: 0 5px; border: 1px solid #9fb3cf; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .cf-hoja-tabla td.cf-n { text-align: center; color: #777; }
-  .cf-hoja-resp { display: flex; gap: 18px; font-size: 12px; margin-bottom: 6px; align-items: flex-end; }
-  .cf-hoja-resp span.cf-linea { flex: 1; border-bottom: 1.5px solid #333; height: 16px; }
-  .cf-hoja-resp span.cf-linea.corta { flex: 0 0 120px; }
+  .cf-hoja-cab .cf-titulo { font-size: 9px; color: #333; }
+  .cf-hoja-cab svg.cf-bc { height: 32px; max-width: 150px; }
+  .cf-hoja-id { font-size: 24px; font-weight: 900; color: #0a2a5e; letter-spacing: 1px; text-align: right; line-height: 1; }
+  .cf-hoja-id small { display: block; font-size: 9px; font-weight: 600; color: #555; letter-spacing: 0; }
+  .cf-hoja-meta { display: flex; justify-content: space-between; font-size: 10px; margin-bottom: 3px; gap: 12px; }
+  .cf-hoja-tabla { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 10px; }
+  .cf-hoja-tabla th { background: #0a2a5e; color: #fff; padding: 2px 4px; text-align: left; font-size: 9.5px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .cf-hoja-tabla td { height: 6.1mm; padding: 0 4px; border: 1px solid #9fb3cf; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 1.1; }
+  .cf-hoja-tabla td.cf-n { text-align: center; color: #777; padding: 0; }
+  .cf-hoja-resp { display: flex; gap: 10px; font-size: 10.5px; margin-bottom: 4px; align-items: flex-end; }
+  .cf-hoja-resp span.cf-linea { flex: 1; border-bottom: 1.2px solid #333; height: 13px; }
+  .cf-hoja-resp span.cf-linea.corta { flex: 0 0 85px; }
   .cf-dig-tabla input.cf-cant.pre { background: #fffbe6; border-color: #ffd978; }
   .cf-hoja-tabla td.cf-pre-imp { text-align: center; font-size: 13px; }
 </style>
@@ -1316,12 +1317,17 @@
       </div>
       <div id="cfNuevoBox" class="hidden" style="margin-top:14px">
         <div class="form-field" style="max-width:420px"><label>Nombre del conteo</label><input type="text" id="cfNuevoNombre" maxlength="80" placeholder="Inventario anual 2026" autocomplete="off"></div>
+        <div class="form-field" style="margin-top:12px"><label>Categorías a contar</label>
+          <div id="cfNuevoCats" style="display:flex;flex-wrap:wrap;gap:6px 16px;max-height:140px;overflow:auto;border:1.5px solid #c5d5ea;border-radius:8px;padding:8px 12px;background:#fff"></div>
+          <div class="cf-ayuda" style="margin:4px 0 0">Déjelo <b>sin marcar para contar todo el inventario</b>. Si marca categorías, el conteo (hojas, diferencias y ajustes) incluye solo esas — útil para un conteo parcial futuro.</div>
+        </div>
         <div class="cf-aviso">Al iniciar, el sistema toma una <b>foto del stock de este momento</b>. Las hojas de conteo y las diferencias se calculan contra esa foto, por eso conviene <b>pausar los movimientos (ingresos, salidas, traslados)</b> mientras se cuenta. La reserva con factura no se cuenta; la reserva con cotización sí.</div>
         <div class="cf-fila" style="margin-top:10px">
           <button class="btn-registrar" type="button" id="cfBtnCrear" onclick="cfCrearConteo()">✅ Tomar foto e iniciar conteo</button>
           <button class="btn-limpiar" type="button" onclick="document.getElementById('cfNuevoBox').classList.add('hidden')">Cancelar</button>
         </div>
       </div>
+      <div class="cf-ayuda" id="cfAlcance" style="margin:10px 0 0;font-weight:600"></div>
       <div class="cf-msg" id="cfMsg"></div>
     </div>
 
@@ -1395,6 +1401,7 @@
           <div class="cf-fila">
             <div class="form-field" style="flex:0 1 210px"><label>Diferencias mayores a</label><input type="number" id="cfUmbral" min="0" step="any" value="0" oninput="cfRenderDif()"></div>
             <div class="form-field" style="flex:0 1 210px"><label>Ordenar por</label><select id="cfOrden" onchange="cfRenderDif()"><option value="dif">Mayor diferencia primero</option><option value="codigo">Código</option></select></div>
+            <div class="form-field" style="flex:0 1 220px"><label>Categoría</label><select id="cfDifCategoria" onchange="cfRenderDif()"></select></div>
             <div class="form-field"><label>Buscar código / descripción</label><input type="text" id="cfDifBuscar" autocomplete="off" oninput="cfRenderDif()"></div>
             <label style="display:flex;gap:6px;align-items:center;font-size:13px;padding-bottom:12px"><input type="checkbox" id="cfDifSinContar" onchange="cfRenderDif()"> Incluir códigos sin contar</label>
           </div>
@@ -7664,7 +7671,9 @@ function exportarConteoCiclicoExcel() {
 // Las hojas se calculan SIEMPRE igual a partir de la foto (misma regla al imprimir y al digitar),
 // por eso el número de hoja impreso coincide con el de la pantalla sin guardar nada extra.
 // =====================================================================================
-const CF_LINEAS_POR_HOJA = 20;
+// Hoja VERTICAL (carta): 35 líneas caben en una página con su encabezado. Si se cambia este número, cambia la
+// numeración de las hojas (un conteo ya impreso con otro número no coincidiría con la pantalla de digitar).
+const CF_LINEAS_POR_HOJA = 35;
 let cfLista = [];
 let cfConteoId = '';
 let cfDatos = null;
@@ -7861,6 +7870,13 @@ function cfRenderTodo() {
   const bc = document.getElementById('cfBtnCerrar');
   bc.classList.toggle('hidden', !cfEsAdmin() || !!c.ajustado);
   cfRenderAjustesEstado();
+  const alc = String(c.nota || '').match(/ALCANCE: ([^|]*)/);
+  document.getElementById('cfAlcance').textContent = alc ? 'Conteo parcial — ' + alc[1].trim() : '';
+  const selCat = document.getElementById('cfDifCategoria');
+  const catPrev = selCat.value;
+  const catsBase = Array.from(new Set(cfDatos.base.map(l => String(l.categoria || '').trim()).filter(Boolean))).sort(cfCmpNat);
+  selCat.innerHTML = '<option value="">Todas las categorías</option>' + catsBase.map(x => `<option value="${cfEsc(x)}">${cfEsc(x)}</option>`).join('');
+  selCat.value = catsBase.includes(catPrev) ? catPrev : '';
   bc.textContent = c.estado === 'ABIERTO' ? '🔒 Cerrar conteo' : '🔓 Reabrir conteo';
   const rondas = cfRondas();
   const opciones = rondas.map(r => `<option value="${r}">${r === 1 ? 'Ronda 1 — Conteo' : 'Ronda ' + r + ' — Reconteo'}</option>`).join('');
@@ -7886,7 +7902,18 @@ function cfCambiarTab(tab) {
 }
 
 // ---------------------------------------------------------------- iniciar / cerrar
+function cfCategoriasDisponibles() {
+  const set = new Set();
+  (typeof datosInventario !== 'undefined' ? datosInventario : []).forEach(x => { const c = String(x.categoria || '').trim(); if (c && Number(x.stock) > 0) set.add(c); });
+  return Array.from(set).sort(cfCmpNat);
+}
+
 function cfMostrarNuevo() {
+  const cont = document.getElementById('cfNuevoCats');
+  const cats = cfCategoriasDisponibles();
+  cont.innerHTML = cats.length
+    ? cats.map((c, i) => `<label style="font-size:13px;display:flex;gap:5px;align-items:center"><input type="checkbox" class="cf-cat-nuevo" value="${cfEsc(c)}"> ${cfEsc(c)}</label>`).join('')
+    : '<span class="cf-ayuda" style="margin:0">(Las categorías aparecen cuando el inventario ya cargó. Sin marcar = todo.)</span>';
   document.getElementById('cfNuevoBox').classList.remove('hidden');
   const n = document.getElementById('cfNuevoNombre');
   if (!n.value) n.value = 'Inventario anual ' + new Date().getFullYear();
@@ -7900,7 +7927,7 @@ async function cfCrearConteo() {
   btn.disabled = true;
   cfMsg('cfMsg', 'Tomando la foto del stock… (puede tardar unos segundos)');
   try {
-    const resp = await fetch(GS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: cuerpoConToken({ tipo_peticion: 'CONTEO_CREAR', nombre }) });
+    const resp = await fetch(GS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: cuerpoConToken({ tipo_peticion: 'CONTEO_CREAR', nombre, categorias: Array.from(document.querySelectorAll('.cf-cat-nuevo:checked')).map(x => x.value) }) });
     const json = await leerRespuestaBackend(resp);
     if (json.status !== 'ok') throw new Error(json.mensaje || 'Error desconocido');
     document.getElementById('cfNuevoBox').classList.add('hidden');
@@ -7995,12 +8022,12 @@ function cfHtmlHoja(h, cab, primera) {
     </div>
     <div class="cf-hoja-meta"><div><b>${cfEsc(h.bodega)}</b></div><div>Impreso: ${cfEsc(cab.fecha)}</div></div>
     <div class="cf-hoja-resp"><div>Responsable del conteo:</div><span class="cf-linea"></span><div>Fecha:</div><span class="cf-linea corta"></span><div>Firma:</div><span class="cf-linea corta"></span></div>
-    <table class="cf-hoja-tabla"><colgroup><col style="width:4%"><col style="width:14%"><col style="width:14%"><col style="width:33%"><col style="width:13%"><col style="width:12%"><col style="width:10%"></colgroup>
-      <thead><tr><th>#</th><th>Ubicación</th><th>Código</th><th>Descripción</th><th>Categoría</th><th>Conteo físico</th><th>Observ.</th></tr></thead><tbody>${filas}</tbody></table>
+    <table class="cf-hoja-tabla"><colgroup><col style="width:5%"><col style="width:15%"><col style="width:15%"><col style="width:31%"><col style="width:10%"><col style="width:14%"><col style="width:10%"></colgroup>
+      <thead><tr><th>#</th><th>Ubicación</th><th>Código</th><th>Descripción</th><th>Categ.</th><th>Conteo</th><th>Observ.</th></tr></thead><tbody>${filas}</tbody></table>
   </div>`;
 }
 
-function cfImprimirHtml(html) {
+function cfImprimirHtml(html, orientacion) {
   const pa = document.getElementById('printAreaReporte');
   pa.innerHTML = html;
   pa.querySelectorAll('svg.cf-bc').forEach(svg => {
@@ -8011,7 +8038,7 @@ function cfImprimirHtml(html) {
   document.querySelectorAll('#estiloPaginaReporteConteo').forEach(el => el.remove());
   const estilo = document.createElement('style');
   estilo.id = 'estiloPaginaReporteConteo';
-  estilo.textContent = '@page { size: landscape; margin: 8mm; }';
+  estilo.textContent = '@page { size: ' + (orientacion || 'landscape') + '; margin: 8mm; }';
   document.head.appendChild(estilo);
   pa.style.display = 'block';
   imprimirYLimpiarCuandoTermine(pa, estilo, true);
@@ -8023,7 +8050,7 @@ function cfImprimirHojas() {
   if (hojas.length > 150 && !confirm(`Se van a imprimir ${hojas.length} hojas de una vez. ¿Continuar? (Puede filtrar por bodega o por rango de hojas.)`)) return;
   cfMsg('cfHojasMsg', '');
   const cab = cfCabeceraDocumento();
-  cfImprimirHtml(hojas.map((h, i) => cfHtmlHoja(h, cab, i === 0)).join(''));
+  cfImprimirHtml(hojas.map((h, i) => cfHtmlHoja(h, cab, i === 0)).join(''), 'portrait');
 }
 
 function cfNombreArchivo(prefijo, ext) {
@@ -8064,34 +8091,34 @@ function cfPdfHojas() {
   if (!hojas.length) { cfMsg('cfHojasMsg', 'No hay hojas para exportar con ese filtro.', 'err'); return; }
   if (!cfPdfDisponible()) { cfMsg('cfHojasMsg', 'No se pudo cargar la librería de PDF (revise la conexión a internet y recargue la página).', 'err'); return; }
   const cab = cfCabeceraDocumento();
-  const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'letter' });
+  const doc = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
   hojas.forEach((h, idx) => {
     if (idx > 0) doc.addPage();
     doc.setTextColor(10, 42, 94);
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(16);
-    doc.text('HidroClear', 14, 14);
-    doc.setFontSize(9); doc.setFont('helvetica', 'normal'); doc.setTextColor(60);
-    doc.text((h.ronda === 1 ? 'Hoja de conteo físico' : 'Hoja de RECONTEO (ronda ' + h.ronda + ')') + ' — ' + cab.nombre, 14, 19);
-    doc.text(h.bodega + '   |   Impreso: ' + cab.fecha, 14, 24);
-    doc.setTextColor(10, 42, 94); doc.setFont('helvetica', 'bold'); doc.setFontSize(26);
-    doc.text(h.id, 265, 15, { align: 'right' });
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(15);
+    doc.text('HidroClear', 10, 13);
+    doc.setFontSize(8); doc.setFont('helvetica', 'normal'); doc.setTextColor(60);
+    doc.text((h.ronda === 1 ? 'Hoja de conteo físico' : 'Hoja de RECONTEO (ronda ' + h.ronda + ')') + ' — ' + cab.nombre, 10, 18);
+    doc.text(h.bodega + '   |   Impreso: ' + cab.fecha, 10, 22.5);
+    doc.setTextColor(10, 42, 94); doc.setFont('helvetica', 'bold'); doc.setFontSize(24);
+    doc.text(h.id, 206, 14, { align: 'right' });
     doc.setFontSize(8); doc.setFont('helvetica', 'normal'); doc.setTextColor(80);
-    doc.text('Hoja ' + h.num + ' de ' + h.total, 265, 19.5, { align: 'right' });
+    doc.text('Hoja ' + h.num + ' de ' + h.total, 206, 19, { align: 'right' });
     const png = cfCodigoBarrasPng(h.id);
-    if (png) doc.addImage(png, 'PNG', 150, 8, 60, 12);
-    doc.setTextColor(0); doc.setFontSize(9);
-    doc.text('Responsable del conteo:', 14, 31); doc.line(52, 31, 160, 31);
-    doc.text('Fecha:', 166, 31); doc.line(177, 31, 212, 31);
-    doc.text('Firma:', 218, 31); doc.line(229, 31, 265, 31);
+    if (png) doc.addImage(png, 'PNG', 92, 7, 58, 11);
+    doc.setTextColor(0); doc.setFontSize(8.5);
+    doc.text('Responsable del conteo:', 10, 29); doc.line(44, 29, 125, 29);
+    doc.text('Fecha:', 129, 29); doc.line(139, 29, 166, 29);
+    doc.text('Firma:', 170, 29); doc.line(179, 29, 206, 29);
     doc.autoTable({
-      startY: 35,
-      head: [['#', 'Ubicación', 'Código', 'Descripción', 'Categoría', 'Conteo físico', 'Observ.']],
+      startY: 32,
+      head: [['#', 'Ubicación', 'Código', 'Descripción', 'Categ.', 'Conteo', 'Observ.']],
       body: h.lineas.map((l, i) => { const n = cfNotaLinea(l); return [String(i + 1), l.ubicacion, l.codigo, l.descripcion + (n ? ' — ' + n : ''), l.categoria, cfPrecarga(l) !== null ? String(cfPrecarga(l)) : '', '']; }),
       theme: 'grid',
-      styles: { fontSize: 8.5, cellPadding: { top: 1.6, bottom: 1.6, left: 1.5, right: 1.5 }, minCellHeight: 7, overflow: 'ellipsize', lineColor: [150, 170, 200], lineWidth: 0.2 },
-      headStyles: { fillColor: [10, 42, 94], textColor: 255 },
-      columnStyles: { 0: { cellWidth: 9, halign: 'center' }, 1: { cellWidth: 34 }, 2: { cellWidth: 34 }, 3: { cellWidth: 84 }, 4: { cellWidth: 36 }, 5: { cellWidth: 33, fontStyle: 'bold', halign: 'center' }, 6: { cellWidth: 22 } },
-      margin: { left: 14, right: 14 }
+      styles: { fontSize: 8, cellPadding: { top: 1.2, bottom: 1.2, left: 1.2, right: 1.2 }, minCellHeight: 6.2, overflow: 'ellipsize', lineColor: [150, 170, 200], lineWidth: 0.2 },
+      headStyles: { fillColor: [10, 42, 94], textColor: 255, minCellHeight: 6 },
+      columnStyles: { 0: { cellWidth: 8, halign: 'center' }, 1: { cellWidth: 31 }, 2: { cellWidth: 31 }, 3: { cellWidth: 60 }, 4: { cellWidth: 22 }, 5: { cellWidth: 28, fontStyle: 'bold', halign: 'center' }, 6: { cellWidth: 16 } },
+      margin: { left: 10, right: 10 }
     });
   });
   doc.save(cfNombreArchivo('HojasConteoR' + cfRondaHojas(), 'pdf'));
@@ -8337,7 +8364,8 @@ function cfRenderDif() {
   const orden = document.getElementById('cfOrden').value;
   const q = document.getElementById('cfDifBuscar').value.trim().toUpperCase();
   const incluirSin = document.getElementById('cfDifSinContar').checked;
-  const todas = cfCalcularDif();
+  const catSel = document.getElementById('cfDifCategoria').value;
+  const todas = cfCalcularDif().filter(r => !catSel || String(r.categoria || '').trim() === catSel);
   const base = todas.filter(r => !q || (r.codigo + ' ' + r.descripcion).toUpperCase().indexOf(q) >= 0);
   let lista = base.filter(r => (r.hayFis ? Math.abs(r.dif) > umbral : incluirSin && r.sistema > 0));
   lista.sort(orden === 'codigo' ? (a, b) => cfCmpNat(a.codigo, b.codigo) : (a, b) => (Math.abs(b.dif) - Math.abs(a.dif)) || cfCmpNat(a.codigo, b.codigo));
@@ -8394,7 +8422,7 @@ function cfImprimirDif() {
   if (!cfUltimasDif.length) { cfMsg('cfDifMsg', 'No hay filas para imprimir.', 'err'); return; }
   const umbral = Math.abs(Number(document.getElementById('cfUmbral').value) || 0);
   const filas = cfFilasDifExport().map(f => `<tr><td>${cfEsc(f[0])}</td><td>${cfEsc(f[1])}</td><td>${cfEsc(f[2])}</td><td style="text-align:right">${cfFmt(f[3])}</td><td style="text-align:right">${f[4] === '' ? '—' : cfFmt(f[4])}</td><td style="text-align:right"><b>${f[5] === '' ? '—' : (f[5] > 0 ? '+' : '') + cfFmt(f[5])}</b></td><td>${cfEsc(f[6])}</td></tr>`).join('');
-  cfImprimirHtml(`<div class="print-header"><img src="logo.png" alt="HidroClear" style="height:50px;object-fit:contain;"><div class="print-titulo">Diferencias de inventario — ${cfEsc(cfDatos.conteo.nombre)}<br><span style="font-size:12px;font-weight:400">Mayores a ${cfFmt(umbral)} · ${new Date().toLocaleDateString('es-CR')} · ${cfUltimasDif.length} códigos</span></div></div>
+  cfImprimirHtml(`<div class="print-header"><img src="logo.png" alt="HidroClear" style="height:50px;object-fit:contain;"><div class="print-titulo">Diferencias de inventario — ${cfEsc(cfDatos.conteo.nombre)}<br><span style="font-size:12px;font-weight:400">${document.getElementById('cfDifCategoria').value ? 'Categoría ' + cfEsc(document.getElementById('cfDifCategoria').value) + ' · ' : ''}Mayores a ${cfFmt(umbral)} · ${new Date().toLocaleDateString('es-CR')} · ${cfUltimasDif.length} códigos</span></div></div>
     <table class="print-tabla print-tabla-compacta"><thead><tr><th>Código</th><th>Descripción</th><th>Categoría</th><th>Sistema</th><th>Contado</th><th>Diferencia</th><th>Estado</th></tr></thead><tbody>${filas}</tbody></table>`);
 }
 
@@ -8420,7 +8448,7 @@ function cfPdfDif() {
   doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.setTextColor(10, 42, 94);
   doc.text('HidroClear — Diferencias de inventario', 14, 14);
   doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(60);
-  doc.text(`${cfDatos.conteo.nombre} · diferencias mayores a ${cfFmt(umbral)} · ${cfUltimasDif.length} códigos · ${new Date().toLocaleDateString('es-CR')}`, 14, 20);
+  doc.text(`${cfDatos.conteo.nombre} · ${document.getElementById('cfDifCategoria').value ? 'categoría ' + document.getElementById('cfDifCategoria').value + ' · ' : ''}diferencias mayores a ${cfFmt(umbral)} · ${cfUltimasDif.length} códigos · ${new Date().toLocaleDateString('es-CR')}`, 14, 20);
   doc.autoTable({
     startY: 24,
     head: [['Código', 'Descripción', 'Categoría', 'Sistema', 'Contado', 'Diferencia', 'Estado']],
