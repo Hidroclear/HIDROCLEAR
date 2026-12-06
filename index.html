@@ -863,6 +863,59 @@
     .login-logo { font-size: 28px; }
   }
 
+
+  /* ===== CONTEO FÍSICO (inventario anual) ===== */
+  .cf-wrap { max-width: 1180px; margin: 0 auto; padding: 20px; }
+  .cf-card { background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); padding: 18px 20px; margin-bottom: 16px; }
+  .cf-fila { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+  .cf-fila .form-field { flex: 1 1 170px; min-width: 140px; }
+  .cf-fila .btn-registrar, .cf-fila .btn-limpiar { margin-top: 0; white-space: nowrap; }
+  .cf-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+  .cf-badge.abierto { background: #d9f7ea; color: #0a7a4b; }
+  .cf-badge.cerrado { background: #ffe1e4; color: #b3202f; }
+  .cf-ayuda { font-size: 13px; color: var(--texto-suave); line-height: 1.5; margin-bottom: 10px; }
+  .cf-aviso { background: #fff7e0; border: 1px solid #ffd978; border-radius: 8px; padding: 10px 12px; font-size: 13px; color: #6b4e00; margin-top: 10px; }
+  .cf-msg { font-size: 13.5px; min-height: 18px; margin-top: 10px; }
+  .cf-msg.err { color: #b3202f; font-weight: 600; }
+  .cf-msg.ok { color: #0a7a4b; font-weight: 600; }
+  .cf-resumen { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  .cf-kpi { background: #f5f9ff; border-left: 4px solid var(--celeste); border-radius: 8px; padding: 8px 14px; font-size: 12px; color: var(--texto-suave); }
+  .cf-kpi b { display: block; font-size: 20px; color: var(--azul); }
+  .cf-hoja-num { font-family: 'Bebas Neue', sans-serif; font-size: 40px; letter-spacing: 2px; color: var(--azul); line-height: 1; }
+  .cf-hoja-input { font-size: 24px !important; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+  .cf-dig-tabla { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .cf-dig-tabla th { background: #0a2a5e; color: #fff; padding: 8px 10px; text-align: left; position: sticky; top: 0; z-index: 1; }
+  .cf-dig-tabla td { padding: 6px 10px; border-bottom: 1px solid #e0eaf5; }
+  .cf-dig-tabla tr:nth-child(even) td { background: #f5f9ff; }
+  .cf-dig-tabla input.cf-cant { width: 110px; font-size: 18px; font-weight: 700; text-align: right; border: 2px solid #c5d5ea; border-radius: 6px; padding: 5px 8px; outline: none; }
+  .cf-dig-tabla input.cf-cant:focus { border-color: var(--celeste); background: #eef8ff; }
+  .cf-dig-tabla input.cf-cant.malo { border-color: var(--rojo); background: #fff0f1; }
+  .cf-dig-tabla input.cf-cant.guardado { border-color: #00c97a; }
+  .cf-dig-tabla input.cf-txt { width: 100%; border: 1.5px solid #c5d5ea; border-radius: 6px; padding: 5px 8px; font-size: 13px; text-transform: uppercase; }
+  .cf-nota { display: block; font-size: 11.5px; color: #a05a00; font-weight: 600; }
+  .cf-falt { color: #b3202f; font-weight: 700; }
+  .cf-sobr { color: #1a4a9e; font-weight: 700; }
+  .cf-pend-lista { font-size: 12.5px; color: var(--texto-suave); line-height: 1.6; word-break: break-word; }
+  .cf-tabla-scroll { max-height: 55vh; overflow: auto; border-radius: 10px; border: 1px solid #e0eaf5; }
+
+  /* Hoja de conteo impresa (una hoja = una página horizontal) */
+  .cf-hoja { page-break-inside: avoid; break-inside: avoid; }
+  .cf-hoja-cab { display: flex; align-items: center; justify-content: space-between; gap: 14px; border-bottom: 3px solid #0a2a5e; padding-bottom: 6px; margin-bottom: 6px; }
+  .cf-hoja-cab .cf-logo { font-size: 20px; font-weight: 900; color: #0a2a5e; }
+  .cf-hoja-cab .cf-logo span { color: #00aaff; }
+  .cf-hoja-cab .cf-titulo { font-size: 11px; color: #333; }
+  .cf-hoja-id { font-size: 30px; font-weight: 900; color: #0a2a5e; letter-spacing: 2px; text-align: right; line-height: 1; }
+  .cf-hoja-id small { display: block; font-size: 10px; font-weight: 600; color: #555; letter-spacing: 0; }
+  .cf-hoja-meta { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 6px; gap: 12px; }
+  .cf-hoja-tabla { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11px; }
+  .cf-hoja-tabla th { background: #0a2a5e; color: #fff; padding: 3px 5px; text-align: left; font-size: 10.5px; }
+  .cf-hoja-tabla td { height: 7mm; padding: 0 5px; border: 1px solid #9fb3cf; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .cf-hoja-tabla td.cf-n { text-align: center; color: #777; }
+  .cf-hoja-resp { display: flex; gap: 18px; font-size: 12px; margin-bottom: 6px; align-items: flex-end; }
+  .cf-hoja-resp span.cf-linea { flex: 1; border-bottom: 1.5px solid #333; height: 16px; }
+  .cf-hoja-resp span.cf-linea.corta { flex: 0 0 120px; }
+  .cf-dig-tabla input.cf-cant.pre { background: #fffbe6; border-color: #ffd978; }
+  .cf-hoja-tabla td.cf-pre-imp { text-align: center; font-size: 13px; }
 </style>
 </head>
 <body>
@@ -923,6 +976,7 @@
     <button class="sb-item hidden" id="btnImportarCodigos" onclick="mostrarSeccion('importarcodigos', this)"><span class="ic">📥</span> Importar Códigos</button>
     <button class="sb-item hidden" id="btnUsuariosAdmin" onclick="mostrarSeccion('usuarios', this)"><span class="ic">👥</span> Usuarios</button>
     <button class="sb-item hidden" id="btnCambiarCodigo" onclick="mostrarSeccion('cambiarcodigo', this)"><span class="ic">🔁</span> Cambiar código</button>
+    <button class="sb-item hidden" id="btnConteoFisico" onclick="mostrarSeccion('conteofisico', this)"><span class="ic">📋</span> Conteo Físico</button>
     <div class="sb-section-label">Solicitudes</div>
     <button class="sb-item hidden" id="btnPedidos" onclick="mostrarSeccion('pedidos', this)"><span class="ic">🛒</span> Solicitud de Materiales</button>
     <button class="sb-item hidden" id="btnPendientes" onclick="mostrarSeccion('pendientes', this)"><span class="ic">📬</span> Pedidos Pendientes</button>
@@ -1242,6 +1296,135 @@
         <button class="btn-limpiar" type="button" onclick="reiniciarCambiarCodigo()">Cancelar</button>
       </div>
       <div class="impcod-msg" id="ccMsg"></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- SECCIÓN CONTEO FÍSICO (inventario anual): hojas de conteo numeradas (H-0001…) sin stock, pantalla para digitar
+     por número de hoja (espejo de la hoja impresa) y reporte de diferencias sobre el stock TOTAL por código con
+     generación de reconteos. Datos en las hojas CONTEOS / CONTEO_BASE / CONTEO_FISICO / CONTEO_RECONTEO del Sheet. -->
+<div id="seccionConteoFisico" class="hidden">
+  <div class="cf-wrap">
+    <div class="cf-card">
+      <div class="cf-fila">
+        <div class="form-field"><label>Conteo</label><select id="cfSelConteo" onchange="cfElegirConteo(this.value)"></select></div>
+        <div style="padding-bottom:10px"><span class="cf-badge" id="cfBadge"></span></div>
+        <button class="btn-limpiar" type="button" onclick="cfRecargar(true)">🔄 Actualizar</button>
+        <button class="btn-registrar hidden" type="button" id="cfBtnNuevo" onclick="cfMostrarNuevo()">➕ Iniciar conteo nuevo</button>
+        <button class="btn-limpiar hidden" type="button" id="cfBtnCerrar" onclick="cfCerrarReabrir()">🔒 Cerrar conteo</button>
+      </div>
+      <div id="cfNuevoBox" class="hidden" style="margin-top:14px">
+        <div class="form-field" style="max-width:420px"><label>Nombre del conteo</label><input type="text" id="cfNuevoNombre" maxlength="80" placeholder="Inventario anual 2026" autocomplete="off"></div>
+        <div class="cf-aviso">Al iniciar, el sistema toma una <b>foto del stock de este momento</b>. Las hojas de conteo y las diferencias se calculan contra esa foto, por eso conviene <b>pausar los movimientos (ingresos, salidas, traslados)</b> mientras se cuenta. La reserva con factura no se cuenta; la reserva con cotización sí.</div>
+        <div class="cf-fila" style="margin-top:10px">
+          <button class="btn-registrar" type="button" id="cfBtnCrear" onclick="cfCrearConteo()">✅ Tomar foto e iniciar conteo</button>
+          <button class="btn-limpiar" type="button" onclick="document.getElementById('cfNuevoBox').classList.add('hidden')">Cancelar</button>
+        </div>
+      </div>
+      <div class="cf-msg" id="cfMsg"></div>
+    </div>
+
+    <div id="cfContenido" class="hidden">
+      <div class="usr-tabs">
+        <button class="usr-tab activo" data-cftab="hojas" type="button" onclick="cfCambiarTab('hojas')">🖨️ Hojas de conteo</button>
+        <button class="usr-tab" data-cftab="digitar" type="button" onclick="cfCambiarTab('digitar')">⌨️ Digitar conteo</button>
+        <button class="usr-tab" data-cftab="dif" type="button" onclick="cfCambiarTab('dif')">📊 Diferencias y reconteo</button>
+      </div>
+
+      <!-- TAB 1: HOJAS -->
+      <div id="cfTabHojas">
+        <div class="cf-card">
+          <div class="cf-ayuda">Cada hoja lleva su <b>número (H-0001, H-0002…) y código de barras</b>. Las hojas salen <b>sin stock</b>, ordenadas por bodega y ubicación (una bodega nunca se mezcla con otra en la misma hoja). Los números no cambian aunque imprima solo una parte. Al digitar, se escribe el número de la hoja y la pantalla muestra las mismas líneas.</div>
+          <div class="cf-fila">
+            <div class="form-field"><label>Ronda</label><select id="cfHojasRonda" onchange="cfRenderHojas()"></select></div>
+            <div class="form-field"><label>Bodega</label><select id="cfHojasBodega" onchange="cfRenderHojas()"></select></div>
+            <div class="form-field"><label>Hoja desde</label><input type="number" id="cfHojasDesde" min="1" onchange="cfRenderHojas()"></div>
+            <div class="form-field"><label>Hoja hasta</label><input type="number" id="cfHojasHasta" min="1" onchange="cfRenderHojas()"></div>
+          </div>
+          <div class="cf-fila" style="margin-top:12px">
+            <button class="btn-registrar" type="button" onclick="cfImprimirHojas()">🖨️ Imprimir</button>
+            <button class="btn-registrar" type="button" onclick="cfExcelHojas()">📗 Excel</button>
+            <button class="btn-registrar" type="button" onclick="cfPdfHojas()">📕 PDF</button>
+          </div>
+          <div class="cf-msg" id="cfHojasMsg"></div>
+        </div>
+        <div class="cf-resumen" id="cfHojasResumen"></div>
+        <div class="cf-tabla-scroll rep-tabla-wrap" style="max-height:50vh"><table><thead><tr><th>Hoja</th><th>Bodega</th><th>Líneas</th><th>Primera ubicación</th><th>Última ubicación</th><th>Digitación</th></tr></thead><tbody id="cfHojasTbody"></tbody></table></div>
+      </div>
+
+      <!-- TAB 2: DIGITAR -->
+      <div id="cfTabDigitar" class="hidden">
+        <div class="cf-card">
+          <div class="cf-fila">
+            <div class="form-field" style="flex:0 1 190px"><label>Ronda</label><select id="cfDigRonda" onchange="cfCambioRondaDig()"></select></div>
+            <div class="form-field" style="flex:0 1 260px"><label>N° de hoja (o escanee el código de barras)</label><input type="text" id="cfDigHoja" class="cf-hoja-input" autocomplete="off" spellcheck="false" placeholder="H-0001" onkeydown="if(event.key==='Enter'){event.preventDefault();cfAbrirHoja(this.value);}"></div>
+            <button class="btn-registrar" type="button" onclick="cfAbrirHoja(document.getElementById('cfDigHoja').value)">📄 Abrir hoja</button>
+          </div>
+          <div class="cf-ayuda" style="margin-top:8px">Escriba el número (basta con <b>7</b> o <b>H-0007</b>; para reconteos <b>R2-0003</b>) y Enter. Anote la cantidad de cada línea y pulse Enter para pasar a la siguiente; en la última línea Enter guarda la hoja. Una línea en blanco = no se contó; si contaron cero, escriba 0.</div>
+          <div class="cf-msg" id="cfDigMsg"></div>
+        </div>
+        <div id="cfDigHojaBox" class="hidden">
+          <div class="cf-card">
+            <div class="cf-fila" style="justify-content:space-between;align-items:center">
+              <div><div class="cf-hoja-num" id="cfDigTitulo"></div><div class="cf-ayuda" id="cfDigSub" style="margin:4px 0 0"></div></div>
+              <div class="cf-fila">
+                <button class="btn-limpiar" type="button" onclick="cfCeroEnVacias()">0 en las vacías</button>
+                <button class="btn-limpiar" type="button" onclick="cfAgregarExtra()">➕ Línea no listada</button>
+                <button class="btn-registrar" type="button" id="cfBtnGuardarHoja" onclick="cfGuardarHoja(true)">💾 Guardar hoja</button>
+              </div>
+            </div>
+            <div id="cfDigAviso" class="cf-aviso hidden"></div>
+            <div class="cf-tabla-scroll" style="margin-top:12px;max-height:60vh">
+              <table class="cf-dig-tabla"><thead><tr><th>#</th><th>Ubicación</th><th>Código</th><th>Descripción</th><th>Cantidad contada</th></tr></thead><tbody id="cfDigTbody"></tbody></table>
+            </div>
+          </div>
+        </div>
+        <div class="cf-card">
+          <div style="font-weight:700;color:var(--azul);margin-bottom:8px" id="cfProgTitulo">Avance de digitación</div>
+          <div class="cf-resumen" id="cfProgKpis"></div>
+          <div class="cf-ayuda" style="margin-bottom:4px"><b>Hojas que faltan por digitar:</b></div>
+          <div class="cf-pend-lista" id="cfProgPend"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: DIFERENCIAS -->
+      <div id="cfTabDif" class="hidden">
+        <div class="cf-card">
+          <div class="cf-ayuda">La diferencia se calcula sobre el <b>stock TOTAL de cada código</b> (suma de todas sus ubicaciones): contado − sistema. Si un código se recontó, vale lo del último reconteo ubicación por ubicación. Escriba un número para ver solo los códigos cuya diferencia, hacia arriba o hacia abajo, sea <b>mayor</b> que ese número.</div>
+          <div class="cf-fila">
+            <div class="form-field" style="flex:0 1 210px"><label>Diferencias mayores a</label><input type="number" id="cfUmbral" min="0" step="any" value="0" oninput="cfRenderDif()"></div>
+            <div class="form-field" style="flex:0 1 210px"><label>Ordenar por</label><select id="cfOrden" onchange="cfRenderDif()"><option value="dif">Mayor diferencia primero</option><option value="codigo">Código</option></select></div>
+            <div class="form-field"><label>Buscar código / descripción</label><input type="text" id="cfDifBuscar" autocomplete="off" oninput="cfRenderDif()"></div>
+            <label style="display:flex;gap:6px;align-items:center;font-size:13px;padding-bottom:12px"><input type="checkbox" id="cfDifSinContar" onchange="cfRenderDif()"> Incluir códigos sin contar</label>
+          </div>
+          <div class="cf-fila" style="margin-top:12px">
+            <button class="btn-registrar hidden" type="button" id="cfBtnReconteo" onclick="cfGenerarReconteo()">🔁 Generar reconteo con esta lista</button>
+            <button class="btn-registrar" type="button" onclick="cfImprimirDif()">🖨️ Imprimir</button>
+            <button class="btn-registrar" type="button" onclick="cfExcelDif()">📗 Excel</button>
+            <button class="btn-registrar" type="button" onclick="cfPdfDif()">📕 PDF</button>
+          </div>
+          <div class="cf-msg" id="cfDifMsg"></div>
+        </div>
+        <div class="cf-resumen" id="cfDifResumen"></div>
+        <div class="cf-tabla-scroll rep-tabla-wrap" style="max-height:55vh"><table><thead><tr><th>Código</th><th>Descripción</th><th>Categoría</th><th style="text-align:right">Sistema</th><th style="text-align:right">Contado</th><th style="text-align:right">Diferencia</th><th>Estado</th></tr></thead><tbody id="cfDifTbody"></tbody></table></div>
+
+        <div class="cf-card" id="cfAjustesCard" style="margin-top:16px">
+          <div style="font-weight:700;color:var(--azul);margin-bottom:6px">⚙️ Aplicar ajustes al inventario</div>
+          <div class="cf-ayuda">Cuando termine el conteo (y los reconteos), esto deja el inventario del sistema <b>igual a lo contado</b>, ubicación por ubicación. Primero se muestra la lista para revisarla; nada cambia hasta que confirme. Cada ajuste queda en el historial como <b>AJUSTE INVENTARIO</b> (no cuenta como consumo en mínimos y máximos), se calcula contra la foto del conteo para no pisar los movimientos hechos después, y solo se puede aplicar <b>una vez</b> por conteo. Los códigos que nadie contó no se tocan.</div>
+          <div id="cfAjYa" class="cf-aviso hidden"></div>
+          <div class="cf-fila" id="cfAjAcciones">
+            <label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="cfAjParciales" onchange="cfLimpiarAjustes()"> Incluir también códigos con ubicaciones sin digitar</label>
+            <button class="btn-registrar" type="button" onclick="cfRevisarAjustes()">🔍 Revisar ajustes</button>
+            <button class="btn-registrar hidden" type="button" id="cfBtnAplicarAj" onclick="cfAplicarAjustes()">✅ Aplicar estos ajustes</button>
+            <button class="btn-limpiar hidden" type="button" id="cfBtnExcelAj" onclick="cfExcelAjustes()">📗 Excel de ajustes</button>
+          </div>
+          <div class="cf-msg" id="cfAjMsg"></div>
+          <div class="cf-resumen" id="cfAjResumen" style="margin-top:8px"></div>
+          <div class="cf-ayuda" id="cfAjOmitidos"></div>
+          <div class="cf-tabla-scroll rep-tabla-wrap hidden" id="cfAjWrap" style="max-height:50vh"><table><thead><tr><th>Código</th><th>Descripción</th><th>Ubicación</th><th style="text-align:right">En la foto</th><th style="text-align:right">Contado</th><th style="text-align:right">Ajuste</th><th style="text-align:right">Stock actual</th><th style="text-align:right">Quedará</th></tr></thead><tbody id="cfAjTbody"></tbody></table></div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -2134,6 +2317,8 @@
 <!-- Para leer en el navegador el archivo Excel que se sube en "Conteo Cíclico" (ver
      procesarArchivoConteoCiclico) — no hay forma de leer un .xlsx real sin una librería. -->
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
 <script>
 const SHEET_ID = '18ABHh-28OwyxIKTtehCgjFlbW1PG1B8zLR6sBXYCwJw';
 const GS_URL = 'https://script.google.com/macros/s/AKfycbxGchhv05q_aSHuwByPUmqct0ARI0GyPI0A1fYgI5gX-rp3o0EMbACihJqDaNKssmiE/exec';
@@ -2317,6 +2502,7 @@ function mostrarApp() {
     document.getElementById('btnPedidos').classList.remove('hidden');
   }
   if (usuarioActivo.rol === 'admin' || usuarioActivo.rol === 'bodega') {
+    document.getElementById('btnConteoFisico').classList.remove('hidden');
     document.getElementById('consultaModos').classList.remove('hidden');
     document.getElementById('btnPendientes').classList.remove('hidden');
     document.getElementById('btnEtiquetas').classList.remove('hidden');
@@ -2379,6 +2565,7 @@ const TITULOS_SECCION = {
   importarcodigos: ['HidroClear / Operación', 'Importar Códigos'],
   usuarios:    ['HidroClear / Administración', 'Usuarios'],
   cambiarcodigo: ['HidroClear / Administración', 'Cambiar código'],
+  conteofisico: ['HidroClear / Inventario', 'Conteo Físico'],
   pedidos:     ['HidroClear / Solicitudes',  'Solicitud de Materiales'],
   pendientes:  ['HidroClear / Solicitudes',  'Pedidos Pendientes']
 };
@@ -2397,6 +2584,7 @@ function mostrarSeccion(seccion, el) {
   document.getElementById('seccionImportarCodigos').classList.add('hidden');
   document.getElementById('seccionUsuarios').classList.add('hidden');
   document.getElementById('seccionCambiarCodigo').classList.add('hidden');
+  document.getElementById('seccionConteoFisico').classList.add('hidden');
 
   document.querySelectorAll('.sb-item').forEach(i => i.classList.remove('activo'));
   if (el) el.classList.add('activo');
@@ -2428,6 +2616,9 @@ function mostrarSeccion(seccion, el) {
   } else if (seccion === 'pedidos') {
     document.getElementById('seccionPedidos').classList.remove('hidden');
     inicializarPedidos();
+  } else if (seccion === 'conteofisico') {
+    document.getElementById('seccionConteoFisico').classList.remove('hidden');
+    cfInicializar();
   } else if (seccion === 'cambiarcodigo') {
     document.getElementById('seccionCambiarCodigo').classList.remove('hidden');
     reiniciarCambiarCodigo();
@@ -7460,6 +7651,885 @@ function exportarConteoCiclicoExcel() {
   // de archivo — Windows y macOS las interpretan como separador de carpetas.
   const hoyISO = new Date().toISOString().slice(0, 10);
   XLSX.writeFile(libro, `ConteoCiclico_${hoyISO}.xlsx`);
+}
+
+
+// =====================================================================================
+// CONTEO FÍSICO (inventario anual)
+// Flujo: (1) admin inicia un conteo → el backend toma una FOTO del stock (hoja CONTEO_BASE);
+// (2) se imprimen hojas NUMERADAS (H-0001…) sin stock, ordenadas por bodega/ubicación;
+// (3) quien digita escribe el número de hoja y la pantalla muestra las mismas líneas (espejo);
+// (4) el reporte de diferencias compara, por CÓDIGO, el stock total de la foto contra lo contado,
+//     y de ahí se genera una ronda de reconteo (R2-0001…) con las mismas hojas numeradas.
+// Las hojas se calculan SIEMPRE igual a partir de la foto (misma regla al imprimir y al digitar),
+// por eso el número de hoja impreso coincide con el de la pantalla sin guardar nada extra.
+// =====================================================================================
+const CF_LINEAS_POR_HOJA = 20;
+let cfLista = [];
+let cfConteoId = '';
+let cfDatos = null;
+let cfHojasCache = {};
+let cfTabActual = 'hojas';
+let cfHojaAct = null;      // hoja abierta en la pantalla de digitar
+let cfGuardando = false;
+let cfUltimasDif = [];     // filas de diferencias que se ven (para exportar / generar reconteo)
+let cfUltimasSinContar = [];
+
+function cfEsc(t) { return escHtmlUsr(t); }
+function cfNorm(u) { return String(u == null ? '' : u).replace(/\s+/g, ' ').trim().toUpperCase(); }
+function cfClaveCod(c) { return String(c == null ? '' : c).trim().toUpperCase(); }
+function cfKL(cod, ub) { return cfClaveCod(cod) + '|' + cfNorm(ub); }
+function cfCmpNat(a, b) { return String(a).localeCompare(String(b), 'es', { numeric: true, sensitivity: 'base' }); }
+function cfRedondear(n) { return Math.round(n * 10000) / 10000; }
+function cfFmt(n) { return Number(n).toLocaleString('es-CR', { maximumFractionDigits: 4 }); }
+function cfFormatoHoja(ronda, n) { return (ronda === 1 ? 'H' : 'R' + ronda) + '-' + String(n).padStart(4, '0'); }
+function cfEsAdmin() { return usuarioActivo && usuarioActivo.rol === 'admin'; }
+function cfAbierto() { return !!(cfDatos && cfDatos.conteo && cfDatos.conteo.estado === 'ABIERTO'); }
+
+function cfMsg(id, texto, tipo) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = texto || '';
+  el.className = 'cf-msg' + (tipo ? ' ' + tipo : '');
+}
+
+// "BB-X-N-NN" / "BODEGA 02" → bodega 02; RESERVA e INCOMPLETO van aparte; cualquier otra cosa en OTRAS.
+function cfGrupoBodega(ubic) {
+  const s = cfNorm(ubic);
+  let m = s.match(/^(\d{1,3})\s*-/);
+  if (!m) m = s.match(/^BODEGA\s*0*(\d+)/);
+  if (m) { const n = parseInt(m[1], 10); return { clave: 'B' + n, orden: n, etiqueta: 'Bodega ' + String(n).padStart(2, '0'), numero: String(n).padStart(2, '0') }; }
+  if (s === 'INCOMPLETO') return { clave: 'INCOMPLETO', orden: 1001, etiqueta: 'INCOMPLETO', numero: 'INCOMPLETO' };
+  if (s === 'RESERVA') return { clave: 'RESERVA', orden: 1002, etiqueta: 'RESERVA', numero: 'RESERVA' };
+  return { clave: 'OTRAS', orden: 1003, etiqueta: 'Otras ubicaciones', numero: 'OTRAS' };
+}
+
+function cfCmpLinea(a, b) {
+  const ga = a._g, gb = b._g;
+  if (ga.orden !== gb.orden) return ga.orden - gb.orden;
+  const u = cfCmpNat(a.ubicacion, b.ubicacion);
+  if (u !== 0) return u;
+  return cfCmpNat(a.codigo, b.codigo);
+}
+
+// RESERVA (con cotización) e INCOMPLETO: el material está paletizado/armado y no se desarma para contarlo,
+// así que en la hoja SALE ya escrita la cantidad que dice el sistema (es lo único distinto; por lo demás
+// son ubicaciones normales y lo que se digite es lo que cuenta).
+function cfPrecarga(l) {
+  const u = cfNorm(l.ubicacion);
+  return (l.tipo === 'RESERVA_COTIZACION' || u === 'INCOMPLETO' || u === 'RESERVA') ? l.stock : null;
+}
+
+function cfNotaLinea(l) {
+  return (l.tipo === 'RESERVA_COTIZACION') ? ('Reserva con cotización' + (l.documentos ? ': ' + l.documentos : '')) : '';
+}
+
+// Hojas de una ronda. Ronda 1: toda la foto, ordenada por bodega → ubicación → código, y una bodega
+// nunca se mezcla con otra en la misma hoja. Ronda ≥2: solo los códigos de esa ronda, en el orden en
+// que se generó el reconteo (mayor diferencia primero), con todas las ubicaciones de cada código.
+function cfHojas(ronda) {
+  if (!cfDatos) return [];
+  if (cfHojasCache[ronda]) return cfHojasCache[ronda];
+  const hojas = [];
+  const LPH = CF_LINEAS_POR_HOJA;
+  if (ronda === 1) {
+    const lineas = cfDatos.base.map(l => Object.assign({}, l, { _g: cfGrupoBodega(l.ubicacion) })).sort(cfCmpLinea);
+    let buf = [], cur = null;
+    const vaciar = () => { if (buf.length) { hojas.push({ ronda: 1, bodega: cur.etiqueta, bodegaClave: cur.clave, bodegaNum: cur.numero, lineas: buf }); buf = []; } };
+    lineas.forEach(l => {
+      if (cur && cur.clave !== l._g.clave) vaciar();
+      cur = l._g;
+      buf.push(l);
+      if (buf.length >= LPH) vaciar();
+    });
+    vaciar();
+  } else {
+    const porCodigo = new Map();
+    cfDatos.base.forEach(l => {
+      const k = cfClaveCod(l.codigo);
+      if (!porCodigo.has(k)) porCodigo.set(k, []);
+      porCodigo.get(k).push(l);
+    });
+    const items = cfDatos.reconteos.filter(r => r.ronda === ronda).sort((a, b) => a.orden - b.orden);
+    const lineas = [];
+    items.forEach(it => {
+      (porCodigo.get(cfClaveCod(it.codigo)) || []).slice().sort((a, b) => cfCmpNat(a.ubicacion, b.ubicacion)).forEach(l => lineas.push(l));
+    });
+    for (let i = 0; i < lineas.length; i += LPH) {
+      hojas.push({ ronda: ronda, bodega: 'Reconteo ronda ' + ronda, bodegaClave: '', bodegaNum: '', lineas: lineas.slice(i, i + LPH) });
+    }
+  }
+  hojas.forEach((h, i) => { h.num = i + 1; h.id = cfFormatoHoja(ronda, i + 1); h.total = hojas.length; });
+  cfHojasCache[ronda] = hojas;
+  return hojas;
+}
+
+function cfRondas() {
+  const r = new Set([1]);
+  if (cfDatos) cfDatos.reconteos.forEach(x => r.add(x.ronda));
+  return Array.from(r).sort((a, b) => a - b);
+}
+
+function cfFisicoPorRonda(ronda) {
+  const m = new Map();
+  cfDatos.fisico.forEach(f => { if (f.ronda === ronda) m.set(cfKL(f.codigo, f.ubicacion), f); });
+  return m;
+}
+// Lo vigente por (código, ubicación): gana la ronda más alta.
+function cfFisicoActual() {
+  const m = new Map();
+  cfDatos.fisico.forEach(f => {
+    const k = cfKL(f.codigo, f.ubicacion);
+    const p = m.get(k);
+    if (!p || f.ronda >= p.ronda) m.set(k, f);
+  });
+  return m;
+}
+
+// ---------------------------------------------------------------- carga de datos
+async function cfInicializar() {
+  document.getElementById('cfBtnNuevo').classList.toggle('hidden', !cfEsAdmin());
+  document.getElementById('cfBtnReconteo').classList.toggle('hidden', !cfEsAdmin());
+  document.getElementById('cfAjustesCard').classList.toggle('hidden', !cfEsAdmin());
+  await cfCargarLista(cfConteoId);
+}
+
+async function cfCargarLista(preferido) {
+  cfMsg('cfMsg', 'Cargando conteos…');
+  try {
+    const resp = await fetch(conToken(GS_URL + '?tipo=CONTEOS&t=' + Date.now()));
+    const json = await leerRespuestaBackend(resp);
+    if (json.status !== 'ok') throw new Error(json.mensaje || 'Error desconocido');
+    cfLista = json.datos || [];
+    const sel = document.getElementById('cfSelConteo');
+    sel.innerHTML = cfLista.length
+      ? cfLista.map(c => `<option value="${cfEsc(c.id)}">${cfEsc(c.nombre)} (${cfEsc(c.id)})${c.ajustado ? ' — ajustado' : (c.estado === 'CERRADO' ? ' — cerrado' : '')}</option>`).join('')
+      : '<option value="">(no hay conteos)</option>';
+    if (!cfLista.length) {
+      cfDatos = null; cfConteoId = '';
+      document.getElementById('cfContenido').classList.add('hidden');
+      document.getElementById('cfBadge').textContent = '';
+      document.getElementById('cfBtnCerrar').classList.add('hidden');
+      cfMsg('cfMsg', cfEsAdmin() ? 'Todavía no hay ningún conteo. Pulse "Iniciar conteo nuevo" cuando vaya a empezar el inventario.' : 'Todavía no hay ningún conteo iniciado (lo inicia el administrador).');
+      return;
+    }
+    const elegido = cfLista.some(c => c.id === preferido) ? preferido : cfLista[0].id;
+    sel.value = elegido;
+    await cfCargarDatos(elegido);
+  } catch (err) {
+    if (err.message === 'SESION_EXPIRADA') return;
+    cfMsg('cfMsg', 'No se pudo cargar: ' + err.message + '. Si acaba de actualizar la app, confirme que el Apps Script también se actualizó (nueva versión).', 'err');
+  }
+}
+
+async function cfCargarDatos(id) {
+  cfMsg('cfMsg', 'Cargando datos del conteo…');
+  try {
+    const resp = await fetch(conToken(GS_URL + '?tipo=CONTEO_DATOS&id=' + encodeURIComponent(id) + '&t=' + Date.now()));
+    const json = await leerRespuestaBackend(resp);
+    if (json.status !== 'ok') throw new Error(json.mensaje || 'Error desconocido');
+    cfConteoId = id;
+    cfDatos = { conteo: json.conteo, base: json.base || [], fisico: json.fisico || [], reconteos: json.reconteos || [] };
+    cfHojasCache = {};
+    cfHojaAct = null;
+    cfMsg('cfMsg', '');
+    cfRenderTodo();
+  } catch (err) {
+    if (err.message === 'SESION_EXPIRADA') return;
+    cfMsg('cfMsg', 'No se pudo cargar el conteo: ' + err.message, 'err');
+  }
+}
+
+function cfElegirConteo(id) {
+  if (cfHojaDirty() && !confirm('Hay cambios sin guardar en la hoja abierta. ¿Descartarlos y cambiar de conteo?')) {
+    document.getElementById('cfSelConteo').value = cfConteoId; return;
+  }
+  if (id) cfCargarDatos(id);
+}
+
+async function cfRecargar(manual) {
+  if (manual && cfHojaDirty() && !confirm('Hay cambios sin guardar en la hoja abierta. ¿Descartarlos y actualizar?')) return;
+  await cfCargarLista(cfConteoId);
+}
+
+function cfRenderTodo() {
+  const c = cfDatos.conteo;
+  document.getElementById('cfContenido').classList.remove('hidden');
+  const b = document.getElementById('cfBadge');
+  b.textContent = c.ajustado ? 'AJUSTADO' : (c.estado === 'ABIERTO' ? 'ABIERTO' : 'CERRADO');
+  b.className = 'cf-badge ' + (c.estado === 'ABIERTO' ? 'abierto' : 'cerrado');
+  const bc = document.getElementById('cfBtnCerrar');
+  bc.classList.toggle('hidden', !cfEsAdmin() || !!c.ajustado);
+  cfRenderAjustesEstado();
+  bc.textContent = c.estado === 'ABIERTO' ? '🔒 Cerrar conteo' : '🔓 Reabrir conteo';
+  const rondas = cfRondas();
+  const opciones = rondas.map(r => `<option value="${r}">${r === 1 ? 'Ronda 1 — Conteo' : 'Ronda ' + r + ' — Reconteo'}</option>`).join('');
+  ['cfHojasRonda', 'cfDigRonda'].forEach(id => {
+    const el = document.getElementById(id);
+    const previo = el.value;
+    el.innerHTML = opciones;
+    el.value = rondas.map(String).includes(previo) ? previo : String(rondas[rondas.length - 1]);
+  });
+  cfCambiarTab(cfTabActual);
+}
+
+function cfCambiarTab(tab) {
+  cfTabActual = tab;
+  document.querySelectorAll('[data-cftab]').forEach(b => b.classList.toggle('activo', b.dataset.cftab === tab));
+  document.getElementById('cfTabHojas').classList.toggle('hidden', tab !== 'hojas');
+  document.getElementById('cfTabDigitar').classList.toggle('hidden', tab !== 'digitar');
+  document.getElementById('cfTabDif').classList.toggle('hidden', tab !== 'dif');
+  if (!cfDatos) return;
+  if (tab === 'hojas') cfRenderHojas();
+  if (tab === 'digitar') { cfRenderProgreso(); setTimeout(() => { const i = document.getElementById('cfDigHoja'); if (i && !cfHojaAct) i.focus(); }, 50); }
+  if (tab === 'dif') cfRenderDif();
+}
+
+// ---------------------------------------------------------------- iniciar / cerrar
+function cfMostrarNuevo() {
+  document.getElementById('cfNuevoBox').classList.remove('hidden');
+  const n = document.getElementById('cfNuevoNombre');
+  if (!n.value) n.value = 'Inventario anual ' + new Date().getFullYear();
+  n.focus();
+}
+
+async function cfCrearConteo() {
+  const nombre = document.getElementById('cfNuevoNombre').value.trim();
+  if (!nombre) { cfMsg('cfMsg', 'Escriba un nombre para el conteo.', 'err'); return; }
+  const btn = document.getElementById('cfBtnCrear');
+  btn.disabled = true;
+  cfMsg('cfMsg', 'Tomando la foto del stock… (puede tardar unos segundos)');
+  try {
+    const resp = await fetch(GS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: cuerpoConToken({ tipo_peticion: 'CONTEO_CREAR', nombre }) });
+    const json = await leerRespuestaBackend(resp);
+    if (json.status !== 'ok') throw new Error(json.mensaje || 'Error desconocido');
+    document.getElementById('cfNuevoBox').classList.add('hidden');
+    await cfCargarLista(json.id);
+    cfMsg('cfMsg', `Conteo iniciado: ${json.lineas} líneas de ${json.codigos} códigos` + (json.reserva_cotizacion ? ` (incluye ${json.reserva_cotizacion} con reserva de cotización).` : '.'), 'ok');
+  } catch (err) {
+    if (err.message === 'SESION_EXPIRADA') return;
+    cfMsg('cfMsg', 'No se pudo iniciar el conteo: ' + err.message, 'err');
+  } finally { btn.disabled = false; }
+}
+
+async function cfCerrarReabrir() {
+  if (!cfDatos) return;
+  const abierto = cfAbierto();
+  if (!confirm(abierto ? '¿Cerrar este conteo? Ya no se podrá digitar (se puede reabrir).' : '¿Reabrir este conteo para seguir digitando?')) return;
+  try {
+    const resp = await fetch(GS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: cuerpoConToken({ tipo_peticion: 'CONTEO_CERRAR', conteo_id: cfConteoId, reabrir: !abierto }) });
+    const json = await leerRespuestaBackend(resp);
+    if (json.status !== 'ok') throw new Error(json.mensaje || 'Error desconocido');
+    await cfCargarLista(cfConteoId);
+  } catch (err) {
+    if (err.message === 'SESION_EXPIRADA') return;
+    cfMsg('cfMsg', 'No se pudo cambiar el estado: ' + err.message, 'err');
+  }
+}
+
+// ---------------------------------------------------------------- TAB 1: hojas
+function cfRondaHojas() { return parseInt(document.getElementById('cfHojasRonda').value, 10) || 1; }
+
+function cfEstadoDigitacion(h, fr) {
+  let n = 0;
+  h.lineas.forEach(l => { if (fr.has(cfKL(l.codigo, l.ubicacion))) n++; });
+  return n;
+}
+
+function cfHojasFiltradas() {
+  const ronda = cfRondaHojas();
+  let hojas = cfHojas(ronda);
+  const bod = document.getElementById('cfHojasBodega').value;
+  const desde = parseInt(document.getElementById('cfHojasDesde').value, 10);
+  const hasta = parseInt(document.getElementById('cfHojasHasta').value, 10);
+  if (ronda === 1 && bod) hojas = hojas.filter(h => h.bodegaClave === bod);
+  if (desde > 0) hojas = hojas.filter(h => h.num >= desde);
+  if (hasta > 0) hojas = hojas.filter(h => h.num <= hasta);
+  return hojas;
+}
+
+function cfRenderHojas() {
+  if (!cfDatos) return;
+  const ronda = cfRondaHojas();
+  const todas = cfHojas(ronda);
+  // Selector de bodega (solo ronda 1)
+  const selB = document.getElementById('cfHojasBodega');
+  const previo = selB.value;
+  if (ronda === 1) {
+    const vistos = new Map();
+    todas.forEach(h => { if (!vistos.has(h.bodegaClave)) vistos.set(h.bodegaClave, h.bodega); });
+    selB.innerHTML = '<option value="">Todas las bodegas</option>' + Array.from(vistos).map(([k, e]) => `<option value="${cfEsc(k)}">${cfEsc(e)}</option>`).join('');
+    selB.value = vistos.has(previo) ? previo : '';
+    selB.disabled = false;
+  } else {
+    selB.innerHTML = '<option value="">Todas</option>'; selB.value = ''; selB.disabled = true;
+  }
+  const hojas = cfHojasFiltradas();
+  const fr = cfFisicoPorRonda(ronda);
+  const totalLineas = todas.reduce((s, h) => s + h.lineas.length, 0);
+  const codigos = new Set(); todas.forEach(h => h.lineas.forEach(l => codigos.add(cfClaveCod(l.codigo))));
+  document.getElementById('cfHojasResumen').innerHTML =
+    `<div class="cf-kpi"><b>${todas.length}</b>hojas en la ronda</div><div class="cf-kpi"><b>${totalLineas}</b>líneas</div><div class="cf-kpi"><b>${codigos.size}</b>códigos</div><div class="cf-kpi"><b>${hojas.length}</b>hojas seleccionadas</div>`;
+  document.getElementById('cfHojasTbody').innerHTML = hojas.map(h => {
+    const n = cfEstadoDigitacion(h, fr);
+    const est = n === 0 ? 'Pendiente' : (n >= h.lineas.length ? '✅ Digitada' : `⚠ Parcial (${n}/${h.lineas.length})`);
+    const p = h.lineas[0], u = h.lineas[h.lineas.length - 1];
+    return `<tr><td><b>${cfEsc(h.id)}</b></td><td>${cfEsc(h.bodega)}</td><td>${h.lineas.length}</td><td>${cfEsc(p.ubicacion)}</td><td>${cfEsc(u.ubicacion)}</td><td>${est}</td></tr>`;
+  }).join('') || '<tr><td colspan="6">No hay hojas con ese filtro.</td></tr>';
+}
+
+function cfCabeceraDocumento() {
+  return { nombre: cfDatos.conteo.nombre, fecha: new Date().toLocaleDateString('es-CR') };
+}
+
+function cfHtmlHoja(h, cab, primera) {
+  const filas = h.lineas.map((l, i) => {
+    const nota = cfNotaLinea(l);
+    return `<tr><td class="cf-n">${i + 1}</td><td>${cfEsc(l.ubicacion)}</td><td><b>${cfEsc(l.codigo)}</b></td><td>${cfEsc(l.descripcion)}${nota ? ' — <b>' + cfEsc(nota) + '</b>' : ''}</td><td>${cfEsc(l.categoria)}</td><td class="cf-pre-imp">${cfPrecarga(l) !== null ? '<b>' + cfEsc(String(cfPrecarga(l))) + '</b>' : ''}</td><td></td></tr>`;
+  }).join('');
+  return `<div class="cf-hoja ${primera ? '' : 'print-salto-pagina'}">
+    <div class="cf-hoja-cab">
+      <div><div class="cf-logo">Hidro<span>Clear</span></div><div class="cf-titulo">${h.ronda === 1 ? 'Hoja de conteo físico' : 'Hoja de RECONTEO (ronda ' + h.ronda + ')'} — ${cfEsc(cab.nombre)}</div></div>
+      <div style="text-align:center"><svg class="cf-bc" data-codigo="${cfEsc(h.id)}"></svg></div>
+      <div class="cf-hoja-id">${cfEsc(h.id)}<small>Hoja ${h.num} de ${h.total}</small></div>
+    </div>
+    <div class="cf-hoja-meta"><div><b>${cfEsc(h.bodega)}</b></div><div>Impreso: ${cfEsc(cab.fecha)}</div></div>
+    <div class="cf-hoja-resp"><div>Responsable del conteo:</div><span class="cf-linea"></span><div>Fecha:</div><span class="cf-linea corta"></span><div>Firma:</div><span class="cf-linea corta"></span></div>
+    <table class="cf-hoja-tabla"><colgroup><col style="width:4%"><col style="width:14%"><col style="width:14%"><col style="width:33%"><col style="width:13%"><col style="width:12%"><col style="width:10%"></colgroup>
+      <thead><tr><th>#</th><th>Ubicación</th><th>Código</th><th>Descripción</th><th>Categoría</th><th>Conteo físico</th><th>Observ.</th></tr></thead><tbody>${filas}</tbody></table>
+  </div>`;
+}
+
+function cfImprimirHtml(html) {
+  const pa = document.getElementById('printAreaReporte');
+  pa.innerHTML = html;
+  pa.querySelectorAll('svg.cf-bc').forEach(svg => {
+    try { JsBarcode(svg, svg.dataset.codigo, { format: 'CODE128', displayValue: false, margin: 0, width: 1.8, height: 38 }); } catch (e) { /* sin código de barras: el número igual va impreso */ }
+  });
+  ocultarTodasLasAreasDeImpresion();
+  document.querySelectorAll('#estiloPaginaEtiqueta').forEach(el => el.remove());
+  document.querySelectorAll('#estiloPaginaReporteConteo').forEach(el => el.remove());
+  const estilo = document.createElement('style');
+  estilo.id = 'estiloPaginaReporteConteo';
+  estilo.textContent = '@page { size: landscape; margin: 8mm; }';
+  document.head.appendChild(estilo);
+  pa.style.display = 'block';
+  imprimirYLimpiarCuandoTermine(pa, estilo, true);
+}
+
+function cfImprimirHojas() {
+  const hojas = cfHojasFiltradas();
+  if (!hojas.length) { cfMsg('cfHojasMsg', 'No hay hojas para imprimir con ese filtro.', 'err'); return; }
+  if (hojas.length > 150 && !confirm(`Se van a imprimir ${hojas.length} hojas de una vez. ¿Continuar? (Puede filtrar por bodega o por rango de hojas.)`)) return;
+  cfMsg('cfHojasMsg', '');
+  const cab = cfCabeceraDocumento();
+  cfImprimirHtml(hojas.map((h, i) => cfHtmlHoja(h, cab, i === 0)).join(''));
+}
+
+function cfNombreArchivo(prefijo, ext) {
+  const fecha = new Date().toISOString().slice(0, 10);
+  const id = String(cfConteoId || 'conteo').replace(/[^A-Za-z0-9_-]/g, '');
+  return `${prefijo}_${id}_${fecha}.${ext}`;
+}
+
+function cfExcelHojas() {
+  const hojas = cfHojasFiltradas();
+  if (!hojas.length) { cfMsg('cfHojasMsg', 'No hay hojas para exportar con ese filtro.', 'err'); return; }
+  if (typeof XLSX === 'undefined') { cfMsg('cfHojasMsg', 'No se pudo cargar la librería de Excel (revise la conexión a internet).', 'err'); return; }
+  const filas = [['Hoja', 'Bodega', 'Ubicación', 'Código', 'Descripción', 'Categoría', 'Nota', 'Conteo físico', 'Observaciones', 'Responsable']];
+  hojas.forEach(h => h.lineas.forEach(l => filas.push([h.id, h.bodega, l.ubicacion, l.codigo, l.descripcion, l.categoria, cfNotaLinea(l), cfPrecarga(l) !== null ? cfPrecarga(l) : '', '', ''])));
+  const ws = XLSX.utils.aoa_to_sheet(filas);
+  ws['!cols'] = [{ wch: 9 }, { wch: 16 }, { wch: 18 }, { wch: 18 }, { wch: 50 }, { wch: 24 }, { wch: 28 }, { wch: 14 }, { wch: 24 }, { wch: 18 }];
+  ws['!autofilter'] = { ref: 'A1:J' + filas.length };
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Hojas de conteo');
+  XLSX.writeFile(wb, cfNombreArchivo('HojasConteoR' + cfRondaHojas(), 'xlsx'));
+  cfMsg('cfHojasMsg', `Excel generado con ${hojas.length} hojas.`, 'ok');
+}
+
+function cfCodigoBarrasPng(texto) {
+  try {
+    const c = document.createElement('canvas');
+    JsBarcode(c, texto, { format: 'CODE128', displayValue: false, margin: 0, width: 2, height: 40 });
+    return c.toDataURL('image/png');
+  } catch (e) { return null; }
+}
+
+function cfPdfDisponible() {
+  return !!(window.jspdf && window.jspdf.jsPDF);
+}
+
+function cfPdfHojas() {
+  const hojas = cfHojasFiltradas();
+  if (!hojas.length) { cfMsg('cfHojasMsg', 'No hay hojas para exportar con ese filtro.', 'err'); return; }
+  if (!cfPdfDisponible()) { cfMsg('cfHojasMsg', 'No se pudo cargar la librería de PDF (revise la conexión a internet y recargue la página).', 'err'); return; }
+  const cab = cfCabeceraDocumento();
+  const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'letter' });
+  hojas.forEach((h, idx) => {
+    if (idx > 0) doc.addPage();
+    doc.setTextColor(10, 42, 94);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(16);
+    doc.text('HidroClear', 14, 14);
+    doc.setFontSize(9); doc.setFont('helvetica', 'normal'); doc.setTextColor(60);
+    doc.text((h.ronda === 1 ? 'Hoja de conteo físico' : 'Hoja de RECONTEO (ronda ' + h.ronda + ')') + ' — ' + cab.nombre, 14, 19);
+    doc.text(h.bodega + '   |   Impreso: ' + cab.fecha, 14, 24);
+    doc.setTextColor(10, 42, 94); doc.setFont('helvetica', 'bold'); doc.setFontSize(26);
+    doc.text(h.id, 265, 15, { align: 'right' });
+    doc.setFontSize(8); doc.setFont('helvetica', 'normal'); doc.setTextColor(80);
+    doc.text('Hoja ' + h.num + ' de ' + h.total, 265, 19.5, { align: 'right' });
+    const png = cfCodigoBarrasPng(h.id);
+    if (png) doc.addImage(png, 'PNG', 150, 8, 60, 12);
+    doc.setTextColor(0); doc.setFontSize(9);
+    doc.text('Responsable del conteo:', 14, 31); doc.line(52, 31, 160, 31);
+    doc.text('Fecha:', 166, 31); doc.line(177, 31, 212, 31);
+    doc.text('Firma:', 218, 31); doc.line(229, 31, 265, 31);
+    doc.autoTable({
+      startY: 35,
+      head: [['#', 'Ubicación', 'Código', 'Descripción', 'Categoría', 'Conteo físico', 'Observ.']],
+      body: h.lineas.map((l, i) => { const n = cfNotaLinea(l); return [String(i + 1), l.ubicacion, l.codigo, l.descripcion + (n ? ' — ' + n : ''), l.categoria, cfPrecarga(l) !== null ? String(cfPrecarga(l)) : '', '']; }),
+      theme: 'grid',
+      styles: { fontSize: 8.5, cellPadding: { top: 1.6, bottom: 1.6, left: 1.5, right: 1.5 }, minCellHeight: 7, overflow: 'ellipsize', lineColor: [150, 170, 200], lineWidth: 0.2 },
+      headStyles: { fillColor: [10, 42, 94], textColor: 255 },
+      columnStyles: { 0: { cellWidth: 9, halign: 'center' }, 1: { cellWidth: 34 }, 2: { cellWidth: 34 }, 3: { cellWidth: 84 }, 4: { cellWidth: 36 }, 5: { cellWidth: 33, fontStyle: 'bold', halign: 'center' }, 6: { cellWidth: 22 } },
+      margin: { left: 14, right: 14 }
+    });
+  });
+  doc.save(cfNombreArchivo('HojasConteoR' + cfRondaHojas(), 'pdf'));
+  cfMsg('cfHojasMsg', `PDF generado con ${hojas.length} hojas.`, 'ok');
+}
+
+// ---------------------------------------------------------------- TAB 2: digitar
+function cfRondaDig() { return parseInt(document.getElementById('cfDigRonda').value, 10) || 1; }
+
+function cfLeerValor(txt) {
+  const s = String(txt == null ? '' : txt).trim().replace(',', '.');
+  if (s === '') return null;
+  if (!/^\d+(\.\d+)?$/.test(s)) return NaN;
+  return Number(s);
+}
+function cfIguales(a, b) { return (a === null && b === null) || (a !== null && b !== null && Math.abs(a - b) < 1e-9); }
+
+function cfParseHoja(txt) {
+  const s = String(txt || '').trim().toUpperCase().replace(/\s+/g, '');
+  const m = s.match(/^(H|R(\d+))?-?0*(\d+)$/);
+  if (!m) return null;
+  let ronda = null;
+  if (m[2]) ronda = parseInt(m[2], 10); else if (m[1] === 'H') ronda = 1;
+  return { ronda, num: parseInt(m[3], 10) };
+}
+
+function cfHojaDirty() {
+  if (!cfHojaAct) return false;
+  return cfLeerCambios().cambios > 0;
+}
+
+// Compara lo escrito en pantalla contra lo ya guardado para la hoja abierta.
+function cfLeerCambios() {
+  const ha = cfHojaAct;
+  const out = { items: [], malos: 0, vacias: 0, cambios: 0 };
+  if (!ha) return out;
+  ha.filas.forEach((f, i) => {
+    const el = document.getElementById('cfC' + i);
+    if (!el) return;
+    const v = cfLeerValor(el.value);
+    if (Number.isNaN(v)) { out.malos++; el.classList.add('malo'); return; }
+    el.classList.remove('malo');
+    if (v === null) out.vacias++;
+    const o = cfLeerValor(f.orig);
+    if (!cfIguales(v, o)) {
+      // Lo que viene precargado (RESERVA/INCOMPLETO) y no se tocó no cuenta como "cambio sin guardar",
+      // pero sí se guarda junto con la hoja.
+      if (!(o === null && f.pre !== null && f.pre !== undefined && cfIguales(v, f.pre))) out.cambios++;
+      out.items.push({ codigo: f.l.codigo, ubicacion: f.l.ubicacion, cantidad: v });
+    }
+  });
+  for (let j = 0; j < ha.extras; j++) {
+    const ce = document.getElementById('cfXC' + j), ue = document.getElementById('cfXU' + j), ve = document.getElementById('cfX' + j);
+    if (!ce) continue;
+    const cod = ce.value.trim(), ub = ue.value.trim();
+    const v = cfLeerValor(ve.value);
+    if (Number.isNaN(v)) { out.malos++; ve.classList.add('malo'); continue; }
+    ve.classList.remove('malo');
+    if (v === null) continue;
+    if (!cod || !ub) { out.malos++; (!cod ? ce : ue).style.borderColor = '#ff4455'; continue; }
+    out.cambios++;
+    out.items.push({ codigo: cod, ubicacion: ub, cantidad: v });
+  }
+  return out;
+}
+
+function cfCambioRondaDig() {
+  if (cfHojaDirty() && !confirm('Hay cambios sin guardar en la hoja abierta. ¿Descartarlos?')) return;
+  cfCerrarHojaPantalla();
+  cfRenderProgreso();
+}
+
+function cfCerrarHojaPantalla() {
+  cfHojaAct = null;
+  document.getElementById('cfDigHojaBox').classList.add('hidden');
+  document.getElementById('cfDigTbody').innerHTML = '';
+}
+
+function cfAbrirHoja(txt) {
+  if (!cfDatos) return;
+  cfMsg('cfDigMsg', '');
+  if (cfHojaDirty() && !confirm('Hay cambios sin guardar en la hoja abierta. ¿Descartarlos y abrir otra?')) return;
+  const p = cfParseHoja(txt);
+  if (!p) { cfMsg('cfDigMsg', 'No entendí ese número de hoja. Escriba, por ejemplo, 7 o H-0007 (reconteo: R2-0003).', 'err'); return; }
+  const ronda = p.ronda || cfRondaDig();
+  const selR = document.getElementById('cfDigRonda');
+  if (!Array.from(selR.options).some(o => parseInt(o.value, 10) === ronda)) { cfMsg('cfDigMsg', 'Esa ronda no existe en este conteo.', 'err'); return; }
+  selR.value = String(ronda);
+  const hojas = cfHojas(ronda);
+  const h = hojas[p.num - 1];
+  if (!h) { cfMsg('cfDigMsg', `No existe la hoja ${cfFormatoHoja(ronda, p.num)}. Esa ronda tiene ${hojas.length} hojas (${hojas.length ? cfFormatoHoja(ronda, 1) + ' a ' + cfFormatoHoja(ronda, hojas.length) : 'ninguna'}).`, 'err'); return; }
+  const fr = cfFisicoPorRonda(ronda);
+  let prev = null;
+  const filas = h.lineas.map(l => {
+    const e = fr.get(cfKL(l.codigo, l.ubicacion));
+    if (e && (!prev || String(e.fecha) > String(prev.fecha))) prev = e;
+    return { l, orig: e ? String(e.cantidad) : '', pre: e ? null : cfPrecarga(l) };
+  });
+  cfHojaAct = { hoja: h, ronda, filas, extras: 0 };
+  cfRenderHojaDig(prev);
+  document.getElementById('cfDigHoja').value = h.id;
+  const primero = document.getElementById('cfC0');
+  if (primero) { primero.focus(); primero.select(); }
+}
+
+function cfRenderHojaDig(prev) {
+  const ha = cfHojaAct, h = ha.hoja;
+  const cerrado = !cfAbierto();
+  document.getElementById('cfDigHojaBox').classList.remove('hidden');
+  document.getElementById('cfDigTitulo').textContent = h.id;
+  document.getElementById('cfDigSub').textContent = `Hoja ${h.num} de ${h.total} · ${h.bodega} · ${h.lineas.length} líneas`;
+  const av = document.getElementById('cfDigAviso');
+  let aviso = '';
+  if (cerrado) aviso = '🔒 Este conteo está cerrado: solo se puede consultar.';
+  else if (prev) aviso = `Esta hoja ya tiene datos digitados (último: ${prev.usuario || '—'}, ${prev.fecha || ''}). Si cambia algo y guarda, se actualiza.`;
+  av.textContent = aviso;
+  av.classList.toggle('hidden', !aviso);
+  document.getElementById('cfBtnGuardarHoja').disabled = cerrado;
+  document.getElementById('cfDigTbody').innerHTML = ha.filas.map((f, i) => {
+    const nota = cfNotaLinea(f.l);
+    return `<tr><td>${i + 1}</td><td>${cfEsc(f.l.ubicacion)}</td><td><b>${cfEsc(f.l.codigo)}</b></td><td>${cfEsc(f.l.descripcion)}${nota ? '<span class="cf-nota">' + cfEsc(nota) + '</span>' : ''}</td>` +
+      `<td><input class="cf-cant ${f.orig !== '' ? 'guardado' : (f.pre !== null && f.pre !== undefined ? 'pre' : '')}" id="cfC${i}" inputmode="decimal" autocomplete="off" value="${cfEsc(f.orig !== '' ? f.orig : (f.pre !== null && f.pre !== undefined ? String(f.pre) : ''))}" ${cerrado ? 'disabled' : ''} onkeydown="cfTecla(event)" oninput="this.classList.remove('malo','guardado','pre')"></td></tr>`;
+  }).join('');
+}
+
+function cfAgregarExtra() {
+  if (!cfHojaAct || !cfAbierto()) return;
+  const j = cfHojaAct.extras++;
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td>＋</td><td><input class="cf-txt" id="cfXU${j}" placeholder="Ubicación" autocomplete="off"></td><td><input class="cf-txt" id="cfXC${j}" placeholder="Código" autocomplete="off"></td><td>Línea no listada en la hoja (sobrante u otra ubicación)</td><td><input class="cf-cant" id="cfX${j}" inputmode="decimal" autocomplete="off" onkeydown="cfTecla(event)"></td>`;
+  document.getElementById('cfDigTbody').appendChild(tr);
+  document.getElementById('cfXU' + j).focus();
+}
+
+function cfTecla(ev) {
+  if (ev.key !== 'Enter') return;
+  ev.preventDefault();
+  const todos = Array.from(document.querySelectorAll('#cfDigTbody input.cf-cant'));
+  const i = todos.indexOf(ev.target);
+  if (i >= 0 && i < todos.length - 1) { todos[i + 1].focus(); todos[i + 1].select(); }
+  else cfGuardarHoja(true);
+}
+
+function cfCeroEnVacias() {
+  if (!cfHojaAct || !cfAbierto()) return;
+  document.querySelectorAll('#cfDigTbody input.cf-cant').forEach(el => { if (el.value.trim() === '' && el.id.indexOf('cfC') === 0) el.value = '0'; });
+}
+
+async function cfGuardarHoja(siguiente) {
+  const ha = cfHojaAct;
+  if (!ha || cfGuardando) return;
+  if (!cfAbierto()) { cfMsg('cfDigMsg', 'El conteo está cerrado.', 'err'); return; }
+  const r = cfLeerCambios();
+  if (r.malos > 0) { cfMsg('cfDigMsg', 'Revise los campos marcados en rojo (solo números de 0 en adelante; en líneas no listadas, ubicación y código).', 'err'); return; }
+  if (r.vacias > 0 && !confirm(`Quedan ${r.vacias} línea(s) en blanco en la hoja ${ha.hoja.id}. En blanco = "no se contó". Si en la hoja anotaron cero, escriba 0.\n\n¿Guardar así?`)) return;
+  if (r.items.length === 0) {
+    cfMsg('cfDigMsg', `Hoja ${ha.hoja.id}: sin cambios que guardar.`, '');
+    if (siguiente) { cfCerrarHojaPantalla(); document.getElementById('cfDigHoja').value = ''; document.getElementById('cfDigHoja').focus(); cfRenderProgreso(); }
+    return;
+  }
+  cfGuardando = true;
+  const btn = document.getElementById('cfBtnGuardarHoja');
+  btn.disabled = true;
+  cfMsg('cfDigMsg', 'Guardando…');
+  try {
+    const resp = await fetch(GS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: cuerpoConToken({ tipo_peticion: 'CONTEO_GUARDAR', conteo_id: cfConteoId, ronda: ha.ronda, items: r.items }) });
+    const json = await leerRespuestaBackend(resp);
+    if (json.status !== 'ok') throw new Error(json.mensaje || 'Error desconocido');
+    const ahora = new Date().toLocaleString('es-CR');
+    r.items.forEach(it => {
+      const k = cfKL(it.codigo, it.ubicacion);
+      cfDatos.fisico = cfDatos.fisico.filter(f => !(f.ronda === ha.ronda && cfKL(f.codigo, f.ubicacion) === k));
+      if (it.cantidad !== null) cfDatos.fisico.push({ ronda: ha.ronda, codigo: it.codigo, ubicacion: it.ubicacion, cantidad: it.cantidad, usuario: usuarioActivo ? usuarioActivo.nombre : '', fecha: ahora });
+    });
+    const id = ha.hoja.id;
+    const aviso = json.ignorados > 0 ? ` (${json.ignorados} línea(s) ignoradas por datos inválidos)` : '';
+    cfCerrarHojaPantalla();
+    cfMsg('cfDigMsg', `✅ Hoja ${id} guardada (${r.items.length} línea(s)). Siguiente hoja…${aviso}`, json.ignorados > 0 ? 'err' : 'ok');
+    const inp = document.getElementById('cfDigHoja');
+    inp.value = ''; inp.focus();
+    cfRenderProgreso();
+  } catch (err) {
+    if (err.message !== 'SESION_EXPIRADA') cfMsg('cfDigMsg', 'No se pudo guardar: ' + err.message + '. Lo escrito sigue en pantalla; intente guardar de nuevo.', 'err');
+  } finally { cfGuardando = false; btn.disabled = !cfAbierto(); }
+}
+
+function cfRenderProgreso() {
+  if (!cfDatos) return;
+  const ronda = cfRondaDig();
+  const hojas = cfHojas(ronda);
+  const fr = cfFisicoPorRonda(ronda);
+  let comp = 0, parc = 0, ning = 0, lin = 0, linDig = 0;
+  const pend = [];
+  hojas.forEach(h => {
+    const n = cfEstadoDigitacion(h, fr);
+    lin += h.lineas.length; linDig += n;
+    if (n >= h.lineas.length) comp++;
+    else if (n > 0) { parc++; pend.push(h.id + ' (parcial)'); }
+    else { ning++; pend.push(h.id); }
+  });
+  document.getElementById('cfProgTitulo').textContent = 'Avance de digitación — ' + (ronda === 1 ? 'Ronda 1 (conteo)' : 'Ronda ' + ronda + ' (reconteo)');
+  document.getElementById('cfProgKpis').innerHTML =
+    `<div class="cf-kpi"><b>${hojas.length}</b>hojas</div><div class="cf-kpi"><b>${comp}</b>digitadas completas</div><div class="cf-kpi"><b>${parc}</b>parciales</div><div class="cf-kpi"><b>${ning}</b>sin digitar</div><div class="cf-kpi"><b>${lin ? Math.round(linDig * 100 / lin) : 0}%</b>de las líneas (${linDig}/${lin})</div>`;
+  const MAX = 250;
+  document.getElementById('cfProgPend').textContent = pend.length ? pend.slice(0, MAX).join(' · ') + (pend.length > MAX ? ` … y ${pend.length - MAX} más` : '') : (hojas.length ? '¡Todas las hojas están digitadas!' : 'Esta ronda no tiene hojas.');
+}
+
+// ---------------------------------------------------------------- TAB 3: diferencias
+function cfCalcularDif() {
+  const act = cfFisicoActual();
+  const m = new Map();
+  cfDatos.base.forEach(l => {
+    const k = cfClaveCod(l.codigo);
+    let r = m.get(k);
+    if (!r) { r = { codigo: l.codigo, descripcion: l.descripcion, categoria: l.categoria, sistema: 0, fisico: 0, sinDig: 0, hayFis: false, rondaMax: 0, noEstaba: false }; m.set(k, r); }
+    r.sistema += l.stock;
+    if (!act.has(cfKL(l.codigo, l.ubicacion))) r.sinDig++;
+  });
+  act.forEach(e => {
+    const k = cfClaveCod(e.codigo);
+    let r = m.get(k);
+    if (!r) { r = { codigo: e.codigo, descripcion: '(código que no estaba en la foto del sistema)', categoria: '', sistema: 0, fisico: 0, sinDig: 0, hayFis: false, rondaMax: 0, noEstaba: true }; m.set(k, r); }
+    r.fisico += e.cantidad; r.hayFis = true;
+    if (e.ronda > r.rondaMax) r.rondaMax = e.ronda;
+  });
+  const filas = Array.from(m.values());
+  filas.forEach(r => { r.sistema = cfRedondear(r.sistema); r.fisico = cfRedondear(r.fisico); r.dif = cfRedondear(r.fisico - r.sistema); });
+  return filas;
+}
+
+function cfEstadoDif(r) {
+  if (!r.hayFis) return 'Sin contar';
+  const partes = [];
+  if (r.sinDig > 0) partes.push(`⚠ ${r.sinDig} ubicación(es) sin digitar`);
+  if (r.rondaMax > 1) partes.push('Recontado (ronda ' + r.rondaMax + ')');
+  if (r.noEstaba) partes.push('No estaba en el sistema');
+  return partes.join(' · ') || 'Contado';
+}
+
+function cfRenderDif() {
+  if (!cfDatos) return;
+  const umbral = Math.abs(Number(document.getElementById('cfUmbral').value) || 0);
+  const orden = document.getElementById('cfOrden').value;
+  const q = document.getElementById('cfDifBuscar').value.trim().toUpperCase();
+  const incluirSin = document.getElementById('cfDifSinContar').checked;
+  const todas = cfCalcularDif();
+  const base = todas.filter(r => !q || (r.codigo + ' ' + r.descripcion).toUpperCase().indexOf(q) >= 0);
+  let lista = base.filter(r => (r.hayFis ? Math.abs(r.dif) > umbral : incluirSin && r.sistema > 0));
+  lista.sort(orden === 'codigo' ? (a, b) => cfCmpNat(a.codigo, b.codigo) : (a, b) => (Math.abs(b.dif) - Math.abs(a.dif)) || cfCmpNat(a.codigo, b.codigo));
+  cfUltimasDif = lista;
+  cfUltimasSinContar = todas.filter(r => !r.hayFis).sort((a, b) => cfCmpNat(a.codigo, b.codigo));
+  const conDif = todas.filter(r => r.hayFis && r.dif !== 0).length;
+  const contados = todas.filter(r => r.hayFis).length;
+  document.getElementById('cfDifResumen').innerHTML =
+    `<div class="cf-kpi"><b>${todas.length}</b>códigos en total</div><div class="cf-kpi"><b>${contados}</b>con conteo</div><div class="cf-kpi"><b>${cfUltimasSinContar.length}</b>sin contar</div><div class="cf-kpi"><b>${conDif}</b>con alguna diferencia</div><div class="cf-kpi"><b>${lista.length}</b>en la lista (mayores a ${cfFmt(umbral)})</div>`;
+  const LIM = 500;
+  document.getElementById('cfDifTbody').innerHTML = lista.slice(0, LIM).map(r => {
+    const cls = !r.hayFis ? '' : (r.dif < 0 ? 'cf-falt' : (r.dif > 0 ? 'cf-sobr' : ''));
+    return `<tr><td><b>${cfEsc(r.codigo)}</b></td><td>${cfEsc(r.descripcion)}</td><td>${cfEsc(r.categoria)}</td><td style="text-align:right">${cfFmt(r.sistema)}</td><td style="text-align:right">${r.hayFis ? cfFmt(r.fisico) : '—'}</td><td style="text-align:right" class="${cls}">${r.hayFis ? (r.dif > 0 ? '+' : '') + cfFmt(r.dif) : '—'}</td><td>${cfEsc(cfEstadoDif(r))}</td></tr>`;
+  }).join('') + (lista.length > LIM ? `<tr><td colspan="7">Se muestran los primeros ${LIM} de ${lista.length}. El Excel, el PDF y el reconteo incluyen todos.</td></tr>` : '') || '<tr><td colspan="7">No hay códigos con ese criterio.</td></tr>';
+  const btn = document.getElementById('cfBtnReconteo');
+  btn.classList.toggle('hidden', !(cfEsAdmin() && cfAbierto()));
+  btn.disabled = lista.length === 0;
+}
+
+async function cfGenerarReconteo() {
+  if (!cfEsAdmin() || !cfAbierto()) return;
+  const lista = cfUltimasDif;
+  if (!lista.length) { cfMsg('cfDifMsg', 'No hay códigos en la lista para recontar.', 'err'); return; }
+  const umbral = Math.abs(Number(document.getElementById('cfUmbral').value) || 0);
+  const nueva = Math.max.apply(null, cfRondas()) + 1;
+  if (!confirm(`Se creará la RONDA ${nueva} de reconteo con ${lista.length} códigos (diferencia mayor a ${cfFmt(umbral)}), de mayor a menor diferencia. Las hojas se numeran ${cfFormatoHoja(nueva, 1)}, ${cfFormatoHoja(nueva, 2)}… y se imprimen en "Hojas de conteo".\n\n¿Continuar?`)) return;
+  const btn = document.getElementById('cfBtnReconteo');
+  btn.disabled = true;
+  cfMsg('cfDifMsg', 'Generando reconteo…');
+  try {
+    const items = lista.map(r => ({ codigo: r.codigo, diferencia: r.dif }));
+    const resp = await fetch(GS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: cuerpoConToken({ tipo_peticion: 'CONTEO_RECONTEO_CREAR', conteo_id: cfConteoId, items, umbral }) });
+    const json = await leerRespuestaBackend(resp);
+    if (json.status !== 'ok') throw new Error(json.mensaje || 'Error desconocido');
+    cfTabActual = 'hojas';
+    cfMsg('cfDifMsg', '');
+    await cfCargarDatos(cfConteoId);
+    const sel = document.getElementById('cfHojasRonda');
+    sel.value = String(json.ronda);
+    cfRenderHojas();
+    const n = cfHojas(json.ronda).length;
+    cfMsg('cfHojasMsg', `Ronda ${json.ronda} creada: ${json.codigos} códigos en ${n} hojas (${cfFormatoHoja(json.ronda, 1)} a ${cfFormatoHoja(json.ronda, n)}). Ya puede imprimirlas.`, 'ok');
+  } catch (err) {
+    if (err.message !== 'SESION_EXPIRADA') cfMsg('cfDifMsg', 'No se pudo generar el reconteo: ' + err.message, 'err');
+    btn.disabled = false;
+  }
+}
+
+function cfFilasDifExport() {
+  return cfUltimasDif.map(r => [r.codigo, r.descripcion, r.categoria, r.sistema, r.hayFis ? r.fisico : '', r.hayFis ? r.dif : '', cfEstadoDif(r)]);
+}
+
+function cfImprimirDif() {
+  if (!cfUltimasDif.length) { cfMsg('cfDifMsg', 'No hay filas para imprimir.', 'err'); return; }
+  const umbral = Math.abs(Number(document.getElementById('cfUmbral').value) || 0);
+  const filas = cfFilasDifExport().map(f => `<tr><td>${cfEsc(f[0])}</td><td>${cfEsc(f[1])}</td><td>${cfEsc(f[2])}</td><td style="text-align:right">${cfFmt(f[3])}</td><td style="text-align:right">${f[4] === '' ? '—' : cfFmt(f[4])}</td><td style="text-align:right"><b>${f[5] === '' ? '—' : (f[5] > 0 ? '+' : '') + cfFmt(f[5])}</b></td><td>${cfEsc(f[6])}</td></tr>`).join('');
+  cfImprimirHtml(`<div class="print-header"><img src="logo.png" alt="HidroClear" style="height:50px;object-fit:contain;"><div class="print-titulo">Diferencias de inventario — ${cfEsc(cfDatos.conteo.nombre)}<br><span style="font-size:12px;font-weight:400">Mayores a ${cfFmt(umbral)} · ${new Date().toLocaleDateString('es-CR')} · ${cfUltimasDif.length} códigos</span></div></div>
+    <table class="print-tabla print-tabla-compacta"><thead><tr><th>Código</th><th>Descripción</th><th>Categoría</th><th>Sistema</th><th>Contado</th><th>Diferencia</th><th>Estado</th></tr></thead><tbody>${filas}</tbody></table>`);
+}
+
+function cfExcelDif() {
+  if (!cfUltimasDif.length && !cfUltimasSinContar.length) { cfMsg('cfDifMsg', 'No hay filas para exportar.', 'err'); return; }
+  if (typeof XLSX === 'undefined') { cfMsg('cfDifMsg', 'No se pudo cargar la librería de Excel (revise la conexión a internet).', 'err'); return; }
+  const wb = XLSX.utils.book_new();
+  const ws1 = XLSX.utils.aoa_to_sheet([['Código', 'Descripción', 'Categoría', 'Stock sistema', 'Contado', 'Diferencia', 'Estado'], ...cfFilasDifExport()]);
+  ws1['!cols'] = [{ wch: 18 }, { wch: 50 }, { wch: 24 }, { wch: 14 }, { wch: 12 }, { wch: 12 }, { wch: 34 }];
+  XLSX.utils.book_append_sheet(wb, ws1, 'Diferencias');
+  const ws2 = XLSX.utils.aoa_to_sheet([['Código', 'Descripción', 'Categoría', 'Stock sistema'], ...cfUltimasSinContar.map(r => [r.codigo, r.descripcion, r.categoria, r.sistema])]);
+  ws2['!cols'] = [{ wch: 18 }, { wch: 50 }, { wch: 24 }, { wch: 14 }];
+  XLSX.utils.book_append_sheet(wb, ws2, 'Sin contar');
+  XLSX.writeFile(wb, cfNombreArchivo('DiferenciasInventario', 'xlsx'));
+  cfMsg('cfDifMsg', `Excel generado (${cfUltimasDif.length} códigos con diferencia, ${cfUltimasSinContar.length} sin contar).`, 'ok');
+}
+
+function cfPdfDif() {
+  if (!cfUltimasDif.length) { cfMsg('cfDifMsg', 'No hay filas para exportar.', 'err'); return; }
+  if (!cfPdfDisponible()) { cfMsg('cfDifMsg', 'No se pudo cargar la librería de PDF (revise la conexión a internet y recargue la página).', 'err'); return; }
+  const umbral = Math.abs(Number(document.getElementById('cfUmbral').value) || 0);
+  const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'letter' });
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.setTextColor(10, 42, 94);
+  doc.text('HidroClear — Diferencias de inventario', 14, 14);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(60);
+  doc.text(`${cfDatos.conteo.nombre} · diferencias mayores a ${cfFmt(umbral)} · ${cfUltimasDif.length} códigos · ${new Date().toLocaleDateString('es-CR')}`, 14, 20);
+  doc.autoTable({
+    startY: 24,
+    head: [['Código', 'Descripción', 'Categoría', 'Sistema', 'Contado', 'Diferencia', 'Estado']],
+    body: cfFilasDifExport().map(f => [f[0], f[1], f[2], cfFmt(f[3]), f[4] === '' ? '—' : cfFmt(f[4]), f[5] === '' ? '—' : (f[5] > 0 ? '+' : '') + cfFmt(f[5]), f[6]]),
+    theme: 'grid',
+    styles: { fontSize: 8, cellPadding: 1.4, overflow: 'ellipsize' },
+    headStyles: { fillColor: [10, 42, 94], textColor: 255 },
+    columnStyles: { 0: { cellWidth: 30 }, 1: { cellWidth: 80 }, 2: { cellWidth: 34 }, 3: { cellWidth: 20, halign: 'right' }, 4: { cellWidth: 20, halign: 'right' }, 5: { cellWidth: 22, halign: 'right', fontStyle: 'bold' }, 6: { cellWidth: 46 } },
+    margin: { left: 14, right: 14 }
+  });
+  doc.save(cfNombreArchivo('DiferenciasInventario', 'pdf'));
+  cfMsg('cfDifMsg', 'PDF generado.', 'ok');
+}
+
+// ---------------------------------------------------------------- aplicar ajustes (solo administrador)
+let cfAjRevision = null;
+
+function cfRenderAjustesEstado() {
+  const c = cfDatos && cfDatos.conteo;
+  const ya = !!(c && c.ajustado);
+  const av = document.getElementById('cfAjYa');
+  av.textContent = ya ? '✅ ' + (c.nota || 'Los ajustes de este conteo ya fueron aplicados.') : '';
+  av.classList.toggle('hidden', !ya);
+  document.getElementById('cfAjAcciones').classList.toggle('hidden', ya);
+  if (ya) cfLimpiarAjustes();
+}
+
+function cfLimpiarAjustes() {
+  cfAjRevision = null;
+  document.getElementById('cfBtnAplicarAj').classList.add('hidden');
+  document.getElementById('cfBtnExcelAj').classList.add('hidden');
+  document.getElementById('cfAjResumen').innerHTML = '';
+  document.getElementById('cfAjOmitidos').innerHTML = '';
+  document.getElementById('cfAjWrap').classList.add('hidden');
+  document.getElementById('cfAjTbody').innerHTML = '';
+}
+
+async function cfRevisarAjustes() {
+  if (!cfEsAdmin() || !cfDatos) return;
+  cfLimpiarAjustes();
+  cfMsg('cfAjMsg', 'Calculando ajustes…');
+  try {
+    const parciales = document.getElementById('cfAjParciales').checked;
+    const resp = await fetch(GS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: cuerpoConToken({ tipo_peticion: 'CONTEO_AJUSTES', conteo_id: cfConteoId, solo_revisar: true, incluir_parciales: parciales }) });
+    const json = await leerRespuestaBackend(resp);
+    if (json.status !== 'ok') throw new Error(json.mensaje || 'Error desconocido');
+    cfAjRevision = { lineas: json.lineas || [], parciales: json.parciales || [], negativos: json.negativos || [], totales: json.totales, incluirParciales: parciales, truncado: !!json.truncado };
+    cfMsg('cfAjMsg', '');
+    cfRenderAjustes();
+  } catch (err) {
+    if (err.message !== 'SESION_EXPIRADA') cfMsg('cfAjMsg', 'No se pudieron calcular los ajustes: ' + err.message + '. Si acaba de actualizar la app, confirme que el Apps Script también se actualizó (nueva versión).', 'err');
+  }
+}
+
+function cfRenderAjustes() {
+  const r = cfAjRevision;
+  const t = r.totales;
+  document.getElementById('cfAjResumen').innerHTML =
+    `<div class="cf-kpi"><b>${t.lineas}</b>líneas a ajustar</div><div class="cf-kpi"><b>${t.codigos}</b>códigos</div><div class="cf-kpi"><b>+${cfFmt(t.unidades_sube)}</b>unidades que suben</div><div class="cf-kpi"><b>−${cfFmt(t.unidades_baja)}</b>unidades que bajan</div>`;
+  const partes = [];
+  if (r.parciales.length) partes.push(`<b>${r.parciales.length} código(s) NO se ajustan</b> porque tienen ubicaciones sin digitar (puede que el conteo esté a medias): ${cfEsc(r.parciales.slice(0, 40).map(p => p.codigo).join(', '))}${r.parciales.length > 40 ? '…' : ''}. Termine de digitarlos, o marque "incluir también…" si quiere ajustarlos igual.`);
+  if (r.negativos.length) partes.push(`<b>${r.negativos.length} línea(s) NO se ajustan</b> porque dejarían el stock actual en negativo (hubo movimientos después de la foto): ${cfEsc(r.negativos.slice(0, 20).map(n => n.codigo + ' en ' + n.ubicacion + ' (actual ' + cfFmt(n.actual) + ', ajuste ' + cfFmt(n.ajuste) + ')').join('; '))}. Revíselas a mano.`);
+  partes.push('Los códigos sin ningún conteo no se tocan.');
+  if (r.truncado) partes.push('Se muestran las primeras 3000 líneas, pero se aplicarán todas.');
+  document.getElementById('cfAjOmitidos').innerHTML = partes.join('<br>');
+  document.getElementById('cfAjTbody').innerHTML = r.lineas.slice(0, 600).map(l =>
+    `<tr><td><b>${cfEsc(l.codigo)}</b></td><td>${cfEsc(l.descripcion)}</td><td>${cfEsc(l.ubicacion)}${l.sobrante ? ' <i>(sobrante)</i>' : ''}</td><td style="text-align:right">${cfFmt(l.foto)}</td><td style="text-align:right">${cfFmt(l.contado)}</td><td style="text-align:right" class="${l.ajuste < 0 ? 'cf-falt' : 'cf-sobr'}">${l.ajuste > 0 ? '+' : ''}${cfFmt(l.ajuste)}</td><td style="text-align:right">${cfFmt(l.actual)}</td><td style="text-align:right"><b>${cfFmt(l.nuevo)}</b></td></tr>`
+  ).join('') + (r.lineas.length > 600 ? `<tr><td colspan="8">Se muestran las primeras 600 de ${r.lineas.length} (las de mayor ajuste). El Excel trae todas.</td></tr>` : '');
+  document.getElementById('cfAjWrap').classList.toggle('hidden', !r.lineas.length);
+  document.getElementById('cfBtnAplicarAj').classList.toggle('hidden', !r.lineas.length);
+  document.getElementById('cfBtnExcelAj').classList.toggle('hidden', !r.lineas.length);
+  if (!r.lineas.length) cfMsg('cfAjMsg', 'No hay ajustes por aplicar con lo digitado hasta ahora.', '');
+}
+
+async function cfAplicarAjustes() {
+  const r = cfAjRevision;
+  if (!cfEsAdmin() || !r || !r.lineas.length) return;
+  const t = r.totales;
+  if (!confirm(`Se van a aplicar ${t.lineas} ajustes (${t.codigos} códigos): suben ${cfFmt(t.unidades_sube)} unidades y bajan ${cfFmt(t.unidades_baja)}.\n\nQuedan registrados en el historial como "AJUSTE INVENTARIO" y el conteo se cierra. Esto NO se puede deshacer ni repetir.\n\n¿Aplicar ahora?`)) return;
+  const btn = document.getElementById('cfBtnAplicarAj');
+  btn.disabled = true;
+  cfMsg('cfAjMsg', 'Aplicando ajustes… (puede tardar unos segundos, no cierre la página)');
+  try {
+    const resp = await fetch(GS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: cuerpoConToken({ tipo_peticion: 'CONTEO_AJUSTES', conteo_id: cfConteoId, confirmar: true, esperado_lineas: t.lineas, incluir_parciales: r.incluirParciales }) });
+    const json = await leerRespuestaBackend(resp);
+    if (json.status !== 'ok') throw new Error(json.mensaje || 'Error desconocido');
+    cfLimpiarAjustes();
+    cfMsg('cfAjMsg', `✅ Ajustes aplicados: ${json.lineas} líneas de ${json.codigos} códigos. El inventario ya quedó igual a lo contado.`, 'ok');
+    // Lo que la app tenía en memoria (stock, historial) ya no vale: se vuelve a pedir.
+    datosReportesCargados = false; reportesCargaPromise = null; movimientosHistorial = [];
+    try { cargarDatos(); } catch (e2) { /* se actualizará al refrescar */ }
+    const msg = document.getElementById('cfAjMsg').textContent;
+    await cfCargarDatos(cfConteoId);
+    cfMsg('cfAjMsg', msg, 'ok');
+  } catch (err) {
+    if (err.message !== 'SESION_EXPIRADA') cfMsg('cfAjMsg', 'No se aplicaron los ajustes: ' + err.message, 'err');
+  } finally { btn.disabled = false; }
+}
+
+function cfExcelAjustes() {
+  const r = cfAjRevision;
+  if (!r || !r.lineas.length) return;
+  if (typeof XLSX === 'undefined') { cfMsg('cfAjMsg', 'No se pudo cargar la librería de Excel (revise la conexión a internet).', 'err'); return; }
+  const filas = [['Código', 'Descripción', 'Ubicación', 'Stock en la foto', 'Contado', 'Ajuste', 'Stock actual', 'Stock después'], ...r.lineas.map(l => [l.codigo, l.descripcion, l.ubicacion, l.foto, l.contado, l.ajuste, l.actual, l.nuevo])];
+  const ws = XLSX.utils.aoa_to_sheet(filas);
+  ws['!cols'] = [{ wch: 18 }, { wch: 50 }, { wch: 18 }, { wch: 14 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 14 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Ajustes');
+  XLSX.writeFile(wb, cfNombreArchivo('AjustesInventario', 'xlsx'));
 }
 
 const MINIMO_STOCK_CATEGORIA_ESPECIAL = 'TUBOS Y ACCESORIOS PVC';
