@@ -911,6 +911,8 @@
   .cf-hoja-tabla { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 10px; }
   .cf-hoja-tabla th { background: #0a2a5e; color: #fff; padding: 2px 4px; text-align: left; font-size: 9.5px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .cf-hoja-tabla td { height: 6.1mm; padding: 0 4px; border: 1px solid #9fb3cf; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 1.1; }
+  .cf-hoja-tabla td.cf-cod-m { font-size: 8.5px; }
+  .cf-hoja-tabla td.cf-cod-l { font-size: 7.5px; white-space: normal; word-break: break-all; line-height: 1.05; }
   .cf-hoja-tabla td.cf-n { text-align: center; color: #777; padding: 0; }
   .cf-hoja-resp { display: flex; gap: 10px; font-size: 10.5px; margin-bottom: 4px; align-items: flex-end; }
   .cf-hoja-resp span.cf-linea { flex: 1; border-bottom: 1.2px solid #333; height: 13px; }
@@ -1314,6 +1316,7 @@
         <button class="btn-limpiar" type="button" onclick="cfRecargar(true)">🔄 Actualizar</button>
         <button class="btn-registrar hidden" type="button" id="cfBtnNuevo" onclick="cfMostrarNuevo()">➕ Iniciar conteo nuevo</button>
         <button class="btn-limpiar hidden" type="button" id="cfBtnCerrar" onclick="cfCerrarReabrir()">🔒 Cerrar conteo</button>
+        <button class="btn-limpiar hidden" type="button" id="cfBtnEliminar" onclick="cfEliminarConteo()" title="Borra este conteo (solo si no se han aplicado ajustes)" style="color:#b3202f">🗑️ Eliminar conteo</button>
       </div>
       <div id="cfNuevoBox" class="hidden" style="margin-top:14px">
         <div class="form-field" style="max-width:420px"><label>Nombre del conteo</label><input type="text" id="cfNuevoNombre" maxlength="80" placeholder="Inventario anual 2026" autocomplete="off"></div>
@@ -7839,6 +7842,7 @@ async function cfCargarLista(preferido) {
       document.getElementById('cfContenido').classList.add('hidden');
       document.getElementById('cfBadge').textContent = '';
       document.getElementById('cfBtnCerrar').classList.add('hidden');
+      document.getElementById('cfBtnEliminar').classList.add('hidden');
       cfMsg('cfMsg', cfEsAdmin() ? 'Todavía no hay ningún conteo. Pulse "Iniciar conteo nuevo" cuando vaya a empezar el inventario.' : 'Todavía no hay ningún conteo iniciado (lo inicia el administrador).');
       return;
     }
@@ -7889,6 +7893,7 @@ function cfRenderTodo() {
   b.className = 'cf-badge ' + (c.estado === 'ABIERTO' ? 'abierto' : 'cerrado');
   const bc = document.getElementById('cfBtnCerrar');
   bc.classList.toggle('hidden', !cfEsAdmin() || !!c.ajustado);
+  document.getElementById('cfBtnEliminar').classList.toggle('hidden', !cfEsAdmin() || !!c.ajustado);
   cfRenderAjustesEstado();
   const alc = String(c.nota || '').match(/ALCANCE: ([^|]*)/);
   document.getElementById('cfAlcance').textContent = alc ? 'Conteo parcial — ' + alc[1].trim() : '';
@@ -8055,6 +8060,28 @@ async function cfCerrarReabrir() {
   }
 }
 
+async function cfEliminarConteo() {
+  if (!cfDatos || !cfEsAdmin() || cfDatos.conteo.ajustado) return;
+  const c = cfDatos.conteo;
+  const dig = (cfDatos.fisico || []).length;
+  const msg = `¿ELIMINAR el conteo "${c.nombre}" (${c.id})?\n\n` +
+    (dig ? `Tiene ${dig} líneas ya digitadas: se van a perder.\n` : 'No tiene nada digitado todavía.\n') +
+    'Se borran la foto del stock, lo digitado y los reconteos de este conteo.\nNo se toca el inventario del sistema.\n\nEsto NO se puede deshacer.';
+  if (!confirm(msg)) return;
+  if (dig && !confirm(`Última confirmación: se pierden ${dig} líneas digitadas. ¿Eliminar de todos modos?`)) return;
+  try {
+    const resp = await fetch(GS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: cuerpoConToken({ tipo_peticion: 'CONTEO_ELIMINAR', conteo_id: c.id, confirmar: true }) });
+    const json = await leerRespuestaBackend(resp);
+    if (json.status !== 'ok') throw new Error(json.mensaje || 'Error desconocido');
+    cfConteoId = '';
+    await cfCargarLista('');
+    cfMsg('cfMsg', `Conteo ${c.id} eliminado. Ya puede iniciar uno nuevo.`, 'ok');
+  } catch (err) {
+    if (err.message === 'SESION_EXPIRADA') return;
+    cfMsg('cfMsg', 'No se pudo eliminar: ' + err.message, 'err');
+  }
+}
+
 // ---------------------------------------------------------------- TAB 1: hojas
 function cfRondaHojas() { return parseInt(document.getElementById('cfHojasRonda').value, 10) || 1; }
 
@@ -8113,7 +8140,7 @@ function cfCabeceraDocumento() {
 function cfHtmlHoja(h, cab, primera) {
   const filas = h.lineas.map((l, i) => {
     const nota = cfNotaLinea(l);
-    return `<tr><td class="cf-n">${i + 1}</td><td>${cfEsc(l.ubicacion)}</td><td><b>${cfEsc(l.codigo)}</b></td><td>${cfEsc(l.descripcion)}${nota ? ' — <b>' + cfEsc(nota) + '</b>' : ''}</td><td>${cfEsc(l.categoria)}</td><td class="cf-pre-imp">${cfPrecarga(l) !== null ? '<b>' + cfEsc(String(cfPrecarga(l))) + '</b>' : ''}</td><td></td></tr>`;
+    return `<tr><td class="cf-n">${i + 1}</td><td>${cfEsc(l.ubicacion)}</td><td class="cf-cod ${String(l.codigo).length > 17 ? 'cf-cod-l' : (String(l.codigo).length > 13 ? 'cf-cod-m' : '')}"><b>${cfEsc(l.codigo)}</b></td><td>${cfEsc(l.descripcion)}${nota ? ' — <b>' + cfEsc(nota) + '</b>' : ''}</td><td>${cfEsc(l.categoria)}</td><td class="cf-pre-imp">${cfPrecarga(l) !== null ? '<b>' + cfEsc(String(cfPrecarga(l))) + '</b>' : ''}</td><td></td></tr>`;
   }).join('');
   return `<div class="cf-hoja ${primera ? '' : 'print-salto-pagina'}">
     <div class="cf-hoja-cab">
@@ -8123,7 +8150,7 @@ function cfHtmlHoja(h, cab, primera) {
     </div>
     <div class="cf-hoja-meta"><div><b>${cfEsc(h.bodega)}</b></div><div>Impreso: ${cfEsc(cab.fecha)}</div></div>
     <div class="cf-hoja-resp"><div>Responsable del conteo:</div><span class="cf-linea"></span><div>Fecha:</div><span class="cf-linea corta"></span><div>Firma:</div><span class="cf-linea corta"></span></div>
-    <table class="cf-hoja-tabla"><colgroup><col style="width:5%"><col style="width:15%"><col style="width:15%"><col style="width:31%"><col style="width:10%"><col style="width:14%"><col style="width:10%"></colgroup>
+    <table class="cf-hoja-tabla"><colgroup><col style="width:4%"><col style="width:13%"><col style="width:23%"><col style="width:28%"><col style="width:8%"><col style="width:14%"><col style="width:10%"></colgroup>
       <thead><tr><th>#</th><th>Ubicación</th><th>Código</th><th>Descripción</th><th>Categ.</th><th>Conteo</th><th>Observ.</th></tr></thead><tbody>${filas}</tbody></table>
   </div>`;
 }
