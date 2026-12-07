@@ -502,7 +502,6 @@
   .etqcod-desc { flex: 35.25 0 auto; font-size: 20px; font-weight: 700; -webkit-text-stroke: 0.3px #000; line-height: 1.1; }
   .etqcod-barcode-row { flex: 33.75 0 auto; }
   .etqcod-cat { flex: 17.25 0 auto; font-size: 15px; font-weight: 800; }
-  .etqcod-hidroclear { flex: 18.75 0 auto; font-size: 19px; font-weight: 900; -webkit-text-stroke: 0.3px #000; }
 
   /* Etiqueta para Ruta 100mm x 100mm (sin código de barras) */
   .etqruta-label {
@@ -5982,7 +5981,7 @@ function imprimirEtiquetas() {
     // individual (rotado=false): toda la hoja ya gira como un solo bloque. Misma proporción de
     // alto que en la de 50mm (33.75 de 159 unidades), sobre un lienzo de 100mm de alto en vez
     // de 50mm, y de 150mm de ancho en vez de 100mm (92% de cobertura, igual que en la de 50mm).
-    ajustarBarcodeSVG(svg, 150 * 0.92, 100 * 33.75 / 159, false);
+    ajustarBarcodeSVG(svg, 150 * 0.92, 100 * 33.75 / 140.25, false);
   });
 
   // Forzar el tamaño de página a 100x150mm solo durante esta impresión,
@@ -6100,7 +6099,6 @@ function construirHtmlEtiquetaCodigo(codigo, descripcion, categoria, tam) {
         <div class="etqcod-row etqcod-desc">${descripcion}</div>
         <div class="etqcod-row etqcod-barcode-row"><svg class="etqcod-barcode-svg" data-codigo="${codigo}"></svg></div>
         <div class="etqcod-row etqcod-cat"><span>CATEGORIA:</span><span>${categoria || ''}</span></div>
-        <div class="etqcod-row etqcod-hidroclear">HIDROCLEAR</div>
       </div>
     </div>`;
 }
@@ -6122,7 +6120,7 @@ function imprimirEtiquetaCodigo50() {
   printArea.querySelectorAll('.etqcod-barcode-svg').forEach(svg => {
     JsBarcode(svg, svg.dataset.codigo, { format: 'CODE128', displayValue: false, margin: 0, width: 1.2, height: 60 });
     // Fila de código de barras: 33.75 de 159 unidades de alto total (50mm), sin rotar.
-    ajustarBarcodeSVG(svg, 92, 50 * 33.75 / 159, false);
+    ajustarBarcodeSVG(svg, 92, 50 * 33.75 / 140.25, false);
   });
 
   // Por si una impresión anterior se canceló (o el navegador no llegó a disparar
