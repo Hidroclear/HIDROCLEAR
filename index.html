@@ -1339,6 +1339,7 @@
           <div class="cf-ayuda">El número de hojas por persona es un estimado: ajústelo con lo que vea en la prueba (depende de qué tan lejos están las ubicaciones y qué tan rápido se cuenta).</div>
           <div class="cf-tabla-scroll rep-tabla-wrap" style="max-height:30vh;max-width:520px"><table><thead><tr><th>Bodega</th><th style="text-align:right">Líneas</th><th style="text-align:right">Hojas</th></tr></thead><tbody id="cfVistaTbody"></tbody></table></div>
           <div class="cf-ayuda" id="cfVistaSinStock" style="margin-top:8px"></div>
+          <div class="cf-fila hidden" id="cfSinStockAcc" style="margin-top:6px"><button class="btn-limpiar" type="button" onclick="cfExcelSinStock()">📗 Excel de los códigos de la lista sin stock</button></div>
         </div>
         <div class="cf-aviso">Al iniciar, el sistema toma una <b>foto del stock de este momento</b>. Las hojas de conteo y las diferencias se calculan contra esa foto, por eso conviene <b>pausar los movimientos (ingresos, salidas, traslados)</b> mientras se cuenta. La reserva con factura no se cuenta; la reserva con cotización sí.</div>
         <div class="cf-fila" style="margin-top:10px">
@@ -7937,8 +7938,9 @@ function cfCategoriasMarcadas() { return Array.from(document.querySelectorAll('.
 
 // ---- lista de códigos a contar (Excel / CSV)
 let cfListaCodigos = [];
+let cfListaExtra = new Map(); // código (mayúsculas) → { descripcion, proveedor } tal como venían en el archivo subido
 async function cfLeerLista(input) {
-  cfListaCodigos = [];
+  cfListaCodigos = []; cfListaExtra = new Map();
   cfOcultarVista();
   const info = document.getElementById('cfListaInfo');
   const f = input.files && input.files[0];
@@ -7955,6 +7957,8 @@ async function cfLeerLista(input) {
     const idx = cab.findIndex(t => /^(CODIGO|COD|CODE|SKU|ITEM|ARTICULO|NUMERO DE PARTE|N PARTE|PARTE)\b/.test(t));
     if (idx >= 0) { col = idx; desde = 1; conEncabezado = true; }
     else if (cab.length && /^(CODIGO|CODIGOS|COD|CODE)$/.test(cab[0])) { desde = 1; conEncabezado = true; }
+    const iDesc = cab.findIndex(t => /^(DESCRIPCION|DESCRIPCION DEL ARTICULO|DETALLE|NOMBRE)\b/.test(t));
+    const iProv = cab.findIndex(t => /^(ULTIMO PROVEEDOR|PROVEEDOR)\b/.test(t));
     const vistos = new Set(); let repetidos = 0, total = 0;
     for (let i = desde; i < filas.length; i++) {
       const v = String((filas[i] || [])[col] == null ? '' : filas[i][col]).trim();
@@ -7963,6 +7967,7 @@ async function cfLeerLista(input) {
       const k = v.toUpperCase();
       if (vistos.has(k)) { repetidos++; continue; }
       vistos.add(k); cfListaCodigos.push(v);
+      if (conEncabezado) cfListaExtra.set(k, { descripcion: iDesc >= 0 ? String(filas[i][iDesc] == null ? '' : filas[i][iDesc]).replace(/\u00a0/g, ' ').trim() : '', proveedor: iProv >= 0 ? String(filas[i][iProv] == null ? '' : filas[i][iProv]).trim() : '' });
     }
     info.innerHTML = cfListaCodigos.length
       ? `✔ <b>${cfListaCodigos.length}</b> códigos leídos de "${cfEsc(f.name)}" (${conEncabezado ? 'columna "' + cfEsc(String(cab[col] || 'Código')) + '"' : 'primera columna'})${repetidos ? `; ${repetidos} repetido(s) ignorado(s)` : ''}.`
@@ -7973,6 +7978,27 @@ async function cfLeerLista(input) {
 }
 
 let cfVista = null;
+
+// Excel con los códigos de la lista subida que NO tienen stock en el sistema (para revisarlos antes de iniciar el conteo).
+function cfExcelSinStock() {
+  if (!cfVista || !cfVista.json) return;
+  if (typeof XLSX === 'undefined') { cfMsg('cfMsg', 'No se pudo cargar la librería de Excel (revise la conexión a internet).', 'err'); return; }
+  const j = cfVista.json, lista = j.sin_stock || [];
+  const cat = new Map();
+  (typeof datosCodigos !== 'undefined' ? datosCodigos : []).forEach(c => cat.set(cfClaveCod(c.codigo), c));
+  const hayProv = lista.some(c => { const e = cfListaExtra.get(cfClaveCod(c)); return e && e.proveedor; });
+  const cab = ['Código', 'Descripción', 'Categoría'].concat(hayProv ? ['Último proveedor'] : []).concat(['Existe en el catálogo']);
+  const filas = lista.slice().sort(cfCmpNat).map(c => {
+    const k = cfClaveCod(c), e = cfListaExtra.get(k) || {}, x = cat.get(k);
+    return [c, e.descripcion || (x && x.descripcion) || '', (x && x.categoria) || ''].concat(hayProv ? [e.proveedor || ''] : []).concat([x ? 'Sí' : 'No']);
+  });
+  const ws = XLSX.utils.aoa_to_sheet([cab, ...filas]);
+  ws['!cols'] = [20, 54, 24].concat(hayProv ? [34] : []).concat([20]).map(w => ({ wch: w }));
+  ws['!autofilter'] = { ref: 'A1:' + String.fromCharCode(64 + cab.length) + (filas.length + 1) };
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Lista sin stock');
+  XLSX.writeFile(wb, cfNombreArchivo('ListaSinStock', 'xlsx'));
+  cfMsg('cfMsg', `Excel generado con ${filas.length} códigos de su lista sin stock en el sistema${j.sin_stock_total > lista.length ? ' (el sistema devuelve como máximo ' + lista.length + ' de ' + j.sin_stock_total + ')' : ''}.`, 'ok');
+}
 function cfOcultarVista() { cfVista = null; const b = document.getElementById('cfVistaBox'); if (b) b.classList.add('hidden'); }
 
 async function cfVistaPrevia() {
@@ -7995,6 +8021,7 @@ async function cfVistaPrevia() {
     document.getElementById('cfVistaSinStock').innerHTML = json.sin_stock_total
       ? `<b>Códigos de su lista que NO tienen stock en el sistema (${json.sin_stock_total}):</b> ${cfEsc(json.sin_stock.slice(0, 60).join(', '))}${json.sin_stock_total > 60 ? '…' : ''}. No entran al conteo; quedan anotados en el Excel final.`
       : '';
+    document.getElementById('cfSinStockAcc').classList.toggle('hidden', !json.sin_stock_total);
     document.getElementById('cfVistaBox').classList.remove('hidden');
     cfRecalcularPlan();
     cfMsg('cfMsg', '');
