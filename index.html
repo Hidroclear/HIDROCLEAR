@@ -1321,6 +1321,22 @@
           <div id="cfNuevoCats" style="display:flex;flex-wrap:wrap;gap:6px 16px;max-height:140px;overflow:auto;border:1.5px solid #c5d5ea;border-radius:8px;padding:8px 12px;background:#fff"></div>
           <div class="cf-ayuda" style="margin:4px 0 0">Déjelo <b>sin marcar para contar todo el inventario</b>. Si marca categorías, el conteo (hojas, diferencias y ajustes) incluye solo esas — útil para un conteo parcial futuro.</div>
         </div>
+        <div class="form-field" style="margin-top:12px;max-width:560px"><label>Lista de códigos a contar (opcional)</label>
+          <input type="file" id="cfListaArchivo" accept=".xlsx,.xls,.csv" onchange="cfLeerLista(this)">
+          <div class="cf-ayuda" style="margin:4px 0 0" id="cfListaInfo">Suba un Excel o CSV con los códigos (una columna llamada "Código", o los códigos en la primera columna). Sin archivo = todo el inventario con stock. Los códigos con stock que no estén en la lista quedan registrados aparte como "fuera del conteo".</div>
+        </div>
+        <div class="cf-fila" style="margin-top:8px"><button class="btn-limpiar" type="button" onclick="cfVistaPrevia()">🔍 Ver cuántas hojas y personas hacen falta</button></div>
+        <div id="cfVistaBox" class="hidden" style="margin-top:12px">
+          <div class="cf-resumen" id="cfVistaKpis"></div>
+          <div class="cf-fila" style="margin-bottom:10px">
+            <div class="form-field" style="flex:0 1 230px"><label>Hojas que cuenta 1 persona por día</label><input type="number" id="cfPlanHpd" min="1" value="12" oninput="cfRecalcularPlan()"></div>
+            <div class="form-field" style="flex:0 1 150px"><label>Días de conteo</label><input type="number" id="cfPlanDias" min="1" value="2" oninput="cfRecalcularPlan()"></div>
+            <div style="padding-bottom:10px;font-size:15px;color:var(--azul)" id="cfPlanPersonas"></div>
+          </div>
+          <div class="cf-ayuda">El número de hojas por persona es un estimado: ajústelo con lo que vea en la prueba (depende de qué tan lejos están las ubicaciones y qué tan rápido se cuenta).</div>
+          <div class="cf-tabla-scroll rep-tabla-wrap" style="max-height:30vh;max-width:520px"><table><thead><tr><th>Bodega</th><th style="text-align:right">Líneas</th><th style="text-align:right">Hojas</th></tr></thead><tbody id="cfVistaTbody"></tbody></table></div>
+          <div class="cf-ayuda" id="cfVistaSinStock" style="margin-top:8px"></div>
+        </div>
         <div class="cf-aviso">Al iniciar, el sistema toma una <b>foto del stock de este momento</b>. Las hojas de conteo y las diferencias se calculan contra esa foto, por eso conviene <b>pausar los movimientos (ingresos, salidas, traslados)</b> mientras se cuenta. La reserva con factura no se cuenta; la reserva con cotización sí.</div>
         <div class="cf-fila" style="margin-top:10px">
           <button class="btn-registrar" type="button" id="cfBtnCrear" onclick="cfCrearConteo()">✅ Tomar foto e iniciar conteo</button>
@@ -1407,6 +1423,9 @@
           </div>
           <div class="cf-fila" style="margin-top:12px">
             <button class="btn-registrar hidden" type="button" id="cfBtnReconteo" onclick="cfGenerarReconteo()">🔁 Generar reconteo con esta lista</button>
+            <button class="btn-registrar hidden" type="button" id="cfBtnIrAjustes" onclick="cfIrAjustes()">⚙️ Aplicar ajustes…</button>
+            <button class="btn-registrar" type="button" onclick="cfExcelFinal()" title="Todo el conteo en un Excel para gerencia">📗 Excel final del conteo</button>
+            <button class="btn-registrar" type="button" onclick="cfExcelUltimoConteo()" title="Todos los códigos con stock y la fecha en que se contaron por última vez">📗 Excel: último conteo por código</button>
             <button class="btn-registrar" type="button" onclick="cfImprimirDif()">🖨️ Imprimir</button>
             <button class="btn-registrar" type="button" onclick="cfExcelDif()">📗 Excel</button>
             <button class="btn-registrar" type="button" onclick="cfPdfDif()">📕 PDF</button>
@@ -1418,12 +1437,12 @@
 
         <div class="cf-card" id="cfAjustesCard" style="margin-top:16px">
           <div style="font-weight:700;color:var(--azul);margin-bottom:6px">⚙️ Aplicar ajustes al inventario</div>
-          <div class="cf-ayuda">Cuando termine el conteo (y los reconteos), esto deja el inventario del sistema <b>igual a lo contado</b>, ubicación por ubicación. Primero se muestra la lista para revisarla; nada cambia hasta que confirme. Cada ajuste queda en el historial como <b>AJUSTE INVENTARIO</b> (no cuenta como consumo en mínimos y máximos), se calcula contra la foto del conteo para no pisar los movimientos hechos después, y solo se puede aplicar <b>una vez</b> por conteo. Los códigos que nadie contó no se tocan.</div>
+          <div class="cf-ayuda">Pasos: 1) pulse <b>Revisar ajustes</b>; 2) revise la lista; 3) pulse <b>Aplicar estos ajustes</b> (se activa después de revisar). Cuando termine el conteo (y los reconteos), esto deja el inventario del sistema <b>igual a lo contado</b>, ubicación por ubicación. Primero se muestra la lista para revisarla; nada cambia hasta que confirme. Cada ajuste queda en el historial como <b>AJUSTE INVENTARIO</b> (no cuenta como consumo en mínimos y máximos), se calcula contra la foto del conteo para no pisar los movimientos hechos después, y solo se puede aplicar <b>una vez</b> por conteo. Los códigos que nadie contó no se tocan.</div>
           <div id="cfAjYa" class="cf-aviso hidden"></div>
           <div class="cf-fila" id="cfAjAcciones">
             <label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="cfAjParciales" onchange="cfLimpiarAjustes()"> Incluir también códigos con ubicaciones sin digitar</label>
             <button class="btn-registrar" type="button" onclick="cfRevisarAjustes()">🔍 Revisar ajustes</button>
-            <button class="btn-registrar hidden" type="button" id="cfBtnAplicarAj" onclick="cfAplicarAjustes()">✅ Aplicar estos ajustes</button>
+            <button class="btn-registrar" type="button" id="cfBtnAplicarAj" onclick="cfAplicarAjustes()" disabled title="Primero pulse Revisar ajustes">✅ Aplicar estos ajustes</button>
             <button class="btn-limpiar hidden" type="button" id="cfBtnExcelAj" onclick="cfExcelAjustes()">📗 Excel de ajustes</button>
           </div>
           <div class="cf-msg" id="cfAjMsg"></div>
@@ -7800,6 +7819,7 @@ async function cfInicializar() {
   document.getElementById('cfBtnNuevo').classList.toggle('hidden', !cfEsAdmin());
   document.getElementById('cfBtnReconteo').classList.toggle('hidden', !cfEsAdmin());
   document.getElementById('cfAjustesCard').classList.toggle('hidden', !cfEsAdmin());
+  document.getElementById('cfBtnIrAjustes').classList.toggle('hidden', !cfEsAdmin());
   await cfCargarLista(cfConteoId);
 }
 
@@ -7838,7 +7858,7 @@ async function cfCargarDatos(id) {
     const json = await leerRespuestaBackend(resp);
     if (json.status !== 'ok') throw new Error(json.mensaje || 'Error desconocido');
     cfConteoId = id;
-    cfDatos = { conteo: json.conteo, base: json.base || [], fisico: json.fisico || [], reconteos: json.reconteos || [] };
+    cfDatos = { conteo: json.conteo, base: json.base || [], fisico: json.fisico || [], reconteos: json.reconteos || [], excluidos: json.excluidos || [], ajustes: json.ajustes || [] };
     cfHojasCache = {};
     cfHojaAct = null;
     cfMsg('cfMsg', '');
@@ -7908,7 +7928,88 @@ function cfCategoriasDisponibles() {
   return Array.from(set).sort(cfCmpNat);
 }
 
+function cfCategoriasMarcadas() { return Array.from(document.querySelectorAll('.cf-cat-nuevo:checked')).map(x => x.value); }
+
+// ---- lista de códigos a contar (Excel / CSV)
+let cfListaCodigos = [];
+async function cfLeerLista(input) {
+  cfListaCodigos = [];
+  cfOcultarVista();
+  const info = document.getElementById('cfListaInfo');
+  const f = input.files && input.files[0];
+  if (!f) { info.textContent = 'Sin archivo = todo el inventario con stock.'; return; }
+  if (typeof XLSX === 'undefined') { info.textContent = 'No se pudo cargar la librería de Excel (revise la conexión a internet).'; return; }
+  try {
+    const buf = await f.arrayBuffer();
+    const wb = XLSX.read(buf, { type: 'array' });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const filas = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
+    const norm = t => String(t == null ? '' : t).trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    let col = 0, desde = 0, conEncabezado = false;
+    const cab = (filas[0] || []).map(norm);
+    const idx = cab.findIndex(t => /^(CODIGO|COD|CODE|SKU|ITEM|ARTICULO|NUMERO DE PARTE|N PARTE|PARTE)\b/.test(t));
+    if (idx >= 0) { col = idx; desde = 1; conEncabezado = true; }
+    else if (cab.length && /^(CODIGO|CODIGOS|COD|CODE)$/.test(cab[0])) { desde = 1; conEncabezado = true; }
+    const vistos = new Set(); let repetidos = 0, total = 0;
+    for (let i = desde; i < filas.length; i++) {
+      const v = String((filas[i] || [])[col] == null ? '' : filas[i][col]).trim();
+      if (!v || v.length > 60) continue;
+      total++;
+      const k = v.toUpperCase();
+      if (vistos.has(k)) { repetidos++; continue; }
+      vistos.add(k); cfListaCodigos.push(v);
+    }
+    info.innerHTML = cfListaCodigos.length
+      ? `✔ <b>${cfListaCodigos.length}</b> códigos leídos de "${cfEsc(f.name)}" (${conEncabezado ? 'columna "' + cfEsc(String(cab[col] || 'Código')) + '"' : 'primera columna'})${repetidos ? `; ${repetidos} repetido(s) ignorado(s)` : ''}.`
+      : 'No se encontró ningún código en el archivo. Revise que los códigos estén en la primera columna o en una columna llamada "Código".';
+  } catch (err) {
+    info.textContent = 'No se pudo leer el archivo: ' + err.message;
+  }
+}
+
+let cfVista = null;
+function cfOcultarVista() { cfVista = null; const b = document.getElementById('cfVistaBox'); if (b) b.classList.add('hidden'); }
+
+async function cfVistaPrevia() {
+  cfMsg('cfMsg', 'Calculando…');
+  try {
+    const resp = await fetch(GS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: cuerpoConToken({ tipo_peticion: 'CONTEO_CREAR', nombre: 'vista previa', solo_revisar: true, categorias: cfCategoriasMarcadas(), codigos: cfListaCodigos }) });
+    const json = await leerRespuestaBackend(resp);
+    if (json.status !== 'ok') throw new Error(json.mensaje || 'Error desconocido');
+    // Misma regla de hojas que usa el conteo: por bodega, de a CF_LINEAS_POR_HOJA líneas.
+    const porB = new Map();
+    (json.lineas || []).forEach(l => { const g = cfGrupoBodega(l.ubicacion); const e = porB.get(g.clave) || { g, n: 0 }; e.n++; porB.set(g.clave, e); });
+    const grupos = Array.from(porB.values()).sort((a, b) => a.g.orden - b.g.orden);
+    grupos.forEach(e => { e.hojas = Math.ceil(e.n / CF_LINEAS_POR_HOJA); });
+    cfVista = { lineas: (json.lineas || []).length, codigos: json.codigos, hojas: grupos.reduce((s, e) => s + e.hojas, 0), grupos, json };
+    document.getElementById('cfVistaKpis').innerHTML =
+      `<div class="cf-kpi"><b>${cfVista.codigos}</b>códigos con stock a contar</div><div class="cf-kpi"><b>${cfVista.lineas}</b>líneas (código + ubicación)</div><div class="cf-kpi"><b>${cfVista.hojas}</b>hojas de ${CF_LINEAS_POR_HOJA} líneas</div>` +
+      (json.lista_total ? `<div class="cf-kpi"><b>${json.sin_stock_total}</b>de la lista sin stock en el sistema</div>` : '') +
+      `<div class="cf-kpi"><b>${json.excluidos_codigos}</b>códigos con stock fuera del conteo</div>`;
+    document.getElementById('cfVistaTbody').innerHTML = grupos.map(e => `<tr><td>${cfEsc(e.g.etiqueta)}</td><td style="text-align:right">${e.n}</td><td style="text-align:right">${e.hojas}</td></tr>`).join('') + `<tr><td><b>Total</b></td><td style="text-align:right"><b>${cfVista.lineas}</b></td><td style="text-align:right"><b>${cfVista.hojas}</b></td></tr>`;
+    document.getElementById('cfVistaSinStock').innerHTML = json.sin_stock_total
+      ? `<b>Códigos de su lista que NO tienen stock en el sistema (${json.sin_stock_total}):</b> ${cfEsc(json.sin_stock.slice(0, 60).join(', '))}${json.sin_stock_total > 60 ? '…' : ''}. No entran al conteo; quedan anotados en el Excel final.`
+      : '';
+    document.getElementById('cfVistaBox').classList.remove('hidden');
+    cfRecalcularPlan();
+    cfMsg('cfMsg', '');
+  } catch (err) {
+    if (err.message !== 'SESION_EXPIRADA') cfMsg('cfMsg', 'No se pudo calcular: ' + err.message + '. Si acaba de actualizar la app, confirme que el Apps Script también se actualizó (nueva versión).', 'err');
+  }
+}
+
+function cfRecalcularPlan() {
+  if (!cfVista) return;
+  const hpd = Math.max(1, Number(document.getElementById('cfPlanHpd').value) || 1);
+  const dias = Math.max(1, Number(document.getElementById('cfPlanDias').value) || 1);
+  const personas = Math.ceil(cfVista.hojas / (hpd * dias));
+  document.getElementById('cfPlanPersonas').innerHTML = `${cfVista.hojas} hojas ÷ (${hpd} por persona × ${dias} día${dias > 1 ? 's' : ''}) = <b>${personas} persona${personas > 1 ? 's' : ''} contando</b>`;
+}
+
 function cfMostrarNuevo() {
+  cfListaCodigos = []; cfOcultarVista();
+  const fi = document.getElementById('cfListaArchivo'); if (fi) fi.value = '';
+  document.getElementById('cfListaInfo').textContent = 'Suba un Excel o CSV con los códigos (una columna llamada "Código", o los códigos en la primera columna). Sin archivo = todo el inventario con stock. Los códigos con stock que no estén en la lista quedan registrados aparte como "fuera del conteo".';
   const cont = document.getElementById('cfNuevoCats');
   const cats = cfCategoriasDisponibles();
   cont.innerHTML = cats.length
@@ -7927,12 +8028,12 @@ async function cfCrearConteo() {
   btn.disabled = true;
   cfMsg('cfMsg', 'Tomando la foto del stock… (puede tardar unos segundos)');
   try {
-    const resp = await fetch(GS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: cuerpoConToken({ tipo_peticion: 'CONTEO_CREAR', nombre, categorias: Array.from(document.querySelectorAll('.cf-cat-nuevo:checked')).map(x => x.value) }) });
+    const resp = await fetch(GS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: cuerpoConToken({ tipo_peticion: 'CONTEO_CREAR', nombre, categorias: cfCategoriasMarcadas(), codigos: cfListaCodigos }) });
     const json = await leerRespuestaBackend(resp);
     if (json.status !== 'ok') throw new Error(json.mensaje || 'Error desconocido');
     document.getElementById('cfNuevoBox').classList.add('hidden');
     await cfCargarLista(json.id);
-    cfMsg('cfMsg', `Conteo iniciado: ${json.lineas} líneas de ${json.codigos} códigos` + (json.reserva_cotizacion ? ` (incluye ${json.reserva_cotizacion} con reserva de cotización).` : '.'), 'ok');
+    cfMsg('cfMsg', `Conteo iniciado: ${json.lineas} líneas de ${json.codigos} códigos` + (json.reserva_cotizacion ? ` (incluye ${json.reserva_cotizacion} con reserva de cotización)` : '') + (json.sin_stock ? `; ${json.sin_stock} código(s) de la lista no tienen stock en el sistema` : '') + (json.excluidos_codigos ? `; ${json.excluidos_codigos} código(s) con stock quedaron fuera del conteo (se guardan para el Excel final)` : '') + '.', 'ok');
   } catch (err) {
     if (err.message === 'SESION_EXPIRADA') return;
     cfMsg('cfMsg', 'No se pudo iniciar el conteo: ' + err.message, 'err');
@@ -8478,7 +8579,7 @@ function cfRenderAjustesEstado() {
 
 function cfLimpiarAjustes() {
   cfAjRevision = null;
-  document.getElementById('cfBtnAplicarAj').classList.add('hidden');
+  document.getElementById('cfBtnAplicarAj').disabled = true;
   document.getElementById('cfBtnExcelAj').classList.add('hidden');
   document.getElementById('cfAjResumen').innerHTML = '';
   document.getElementById('cfAjOmitidos').innerHTML = '';
@@ -8518,7 +8619,7 @@ function cfRenderAjustes() {
     `<tr><td><b>${cfEsc(l.codigo)}</b></td><td>${cfEsc(l.descripcion)}</td><td>${cfEsc(l.ubicacion)}${l.sobrante ? ' <i>(sobrante)</i>' : ''}</td><td style="text-align:right">${cfFmt(l.foto)}</td><td style="text-align:right">${cfFmt(l.contado)}</td><td style="text-align:right" class="${l.ajuste < 0 ? 'cf-falt' : 'cf-sobr'}">${l.ajuste > 0 ? '+' : ''}${cfFmt(l.ajuste)}</td><td style="text-align:right">${cfFmt(l.actual)}</td><td style="text-align:right"><b>${cfFmt(l.nuevo)}</b></td></tr>`
   ).join('') + (r.lineas.length > 600 ? `<tr><td colspan="8">Se muestran las primeras 600 de ${r.lineas.length} (las de mayor ajuste). El Excel trae todas.</td></tr>` : '');
   document.getElementById('cfAjWrap').classList.toggle('hidden', !r.lineas.length);
-  document.getElementById('cfBtnAplicarAj').classList.toggle('hidden', !r.lineas.length);
+  document.getElementById('cfBtnAplicarAj').disabled = !r.lineas.length;
   document.getElementById('cfBtnExcelAj').classList.toggle('hidden', !r.lineas.length);
   if (!r.lineas.length) cfMsg('cfAjMsg', 'No hay ajustes por aplicar con lo digitado hasta ahora.', '');
 }
@@ -8558,6 +8659,123 @@ function cfExcelAjustes() {
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Ajustes');
   XLSX.writeFile(wb, cfNombreArchivo('AjustesInventario', 'xlsx'));
+}
+
+// Atajo desde lo alto de la pestaña Diferencias: lleva a la tarjeta de ajustes y arranca la revisión.
+function cfIrAjustes() {
+  const card = document.getElementById('cfAjustesCard');
+  if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (cfDatos && !cfDatos.conteo.ajustado) cfRevisarAjustes();
+}
+
+// ---------------------------------------------------------------- Excel final (foto del conteo para gerencia)
+function cfExcelFinal() {
+  if (!cfDatos) return;
+  if (typeof XLSX === 'undefined') { cfMsg('cfDifMsg', 'No se pudo cargar la librería de Excel (revise la conexión a internet).', 'err'); return; }
+  const c = cfDatos.conteo;
+  const ajustado = !!c.ajustado;
+  const todas = cfCalcularDif().sort((a, b) => cfCmpNat(a.codigo, b.codigo));
+  const act = cfFisicoActual();
+  const ajCodigo = new Map(), ajLinea = new Map();
+  (cfDatos.ajustes || []).forEach(a => { const k = cfClaveCod(a.codigo); ajCodigo.set(k, (ajCodigo.get(k) || 0) + a.ajuste); ajLinea.set(cfKL(a.codigo, a.ubicacion), a); });
+  const wb = XLSX.utils.book_new();
+  const hoja = (nombre, filas, anchos) => { const ws = XLSX.utils.aoa_to_sheet(filas); if (anchos) ws['!cols'] = anchos.map(w => ({ wch: w })); XLSX.utils.book_append_sheet(wb, ws, nombre); };
+
+  // 1) Resumen
+  const contados = todas.filter(r => r.hayFis), sinContar = todas.filter(r => !r.hayFis);
+  const conDif = contados.filter(r => r.dif !== 0);
+  const demas = cfRedondear(conDif.filter(r => r.dif > 0).reduce((s, r) => s + r.dif, 0));
+  const menos = cfRedondear(conDif.filter(r => r.dif < 0).reduce((s, r) => s - r.dif, 0));
+  const alc = String(c.nota || '').match(/ALCANCE: ([^|]*)/);
+  const aplicado = String(c.nota || '').match(/AJUSTES APLICADOS ([^|]*)/);
+  const fuera = (cfDatos.excluidos || []).filter(e => e.motivo.indexOf('FUERA') >= 0);
+  const sinStockLista = (cfDatos.excluidos || []).filter(e => e.motivo.indexOf('SIN STOCK') >= 0);
+  hoja('Resumen', [
+    ['Conteo físico de inventario — resumen'], [],
+    ['Nombre', c.nombre], ['ID', c.id], ['Inicio (foto del stock)', c.fecha], ['Creado por', c.creado_por],
+    ['Alcance', alc ? alc[1].trim() : 'Todo el inventario con stock'],
+    ['Estado', ajustado ? 'Ajustes aplicados' : c.estado], ['Ajustes', aplicado ? aplicado[1].trim() : 'Aún no se han aplicado'],
+    ['Archivo generado', new Date().toLocaleString('es-CR')], [],
+    ['Códigos en el conteo', todas.filter(r => !r.noEstaba).length], ['Códigos contados', contados.length], ['Códigos sin contar', sinContar.length],
+    ['Códigos con diferencia', conDif.length], ['Unidades de más (sobrantes)', demas], ['Unidades de menos (faltantes)', menos],
+    ['Rondas (1 = conteo, 2+ = reconteos)', cfRondas().length],
+    ['Códigos con stock fuera del conteo', fuera.length], ['Códigos de la lista sin stock en el sistema', sinStockLista.length]
+  ], [44, 60]);
+
+  // 2) Resultado por código
+  const cab2 = ['Código', 'Descripción', 'Categoría', 'Stock sistema (foto)', 'Contado', 'Diferencia', 'Estado', 'Última ronda'];
+  if (ajustado) cab2.push('Ajuste aplicado', 'Stock después del ajuste');
+  hoja('Resultado por código', [cab2, ...todas.map(r => {
+    const fila = [r.codigo, r.descripcion, r.categoria, r.sistema, r.hayFis ? r.fisico : '', r.hayFis ? r.dif : '', cfEstadoDif(r), r.hayFis ? r.rondaMax : ''];
+    if (ajustado) { const a = ajCodigo.get(cfClaveCod(r.codigo)) || 0; fila.push(a, cfRedondear(r.sistema + a)); }
+    return fila;
+  })], [18, 50, 24, 16, 12, 12, 34, 12, 14, 18]);
+
+  // 3) Detalle por ubicación
+  const lineas = cfDatos.base.map(l => ({ codigo: l.codigo, descripcion: l.descripcion, categoria: l.categoria, ubicacion: l.ubicacion, sistema: l.stock, _g: cfGrupoBodega(l.ubicacion) }));
+  const enBase = new Set(cfDatos.base.map(l => cfKL(l.codigo, l.ubicacion)));
+  act.forEach((e, k) => { if (!enBase.has(k)) lineas.push({ codigo: e.codigo, descripcion: '(no estaba en la foto del sistema)', categoria: '', ubicacion: e.ubicacion, sistema: 0, _g: cfGrupoBodega(e.ubicacion) }); });
+  lineas.sort(cfCmpLinea);
+  const cab3 = ['Bodega', 'Ubicación', 'Código', 'Descripción', 'Categoría', 'Stock sistema (foto)', 'Contado', 'Diferencia', 'Ronda', 'Digitó', 'Fecha'];
+  if (ajustado) cab3.push('Ajuste aplicado');
+  hoja('Detalle por ubicación', [cab3, ...lineas.map(l => {
+    const e = act.get(cfKL(l.codigo, l.ubicacion));
+    const fila = [l._g.etiqueta, l.ubicacion, l.codigo, l.descripcion, l.categoria, l.sistema, e ? e.cantidad : '', e ? cfRedondear(e.cantidad - l.sistema) : 'Sin digitar', e ? e.ronda : '', e ? e.usuario : '', e ? e.fecha : ''];
+    if (ajustado) { const a = ajLinea.get(cfKL(l.codigo, l.ubicacion)); fila.push(a ? a.ajuste : 0); }
+    return fila;
+  })], [16, 18, 18, 46, 22, 16, 12, 12, 8, 16, 20, 14]);
+
+  // 4) Códigos con stock que no entraron al conteo
+  const filasFuera = fuera.length
+    ? [['Código', 'Descripción', 'Categoría', 'Ubicaciones', 'Stock en el sistema (al iniciar el conteo)'], ...fuera.sort((a, b) => cfCmpNat(a.codigo, b.codigo)).map(e => [e.codigo, e.descripcion, e.categoria, e.ubicaciones, e.stock])]
+    : [[alc ? 'Ninguno: todos los códigos con stock entraron al conteo.' : 'Este conteo incluyó todo el inventario con stock (nada quedó fuera).']];
+  hoja('Con stock fuera del conteo', filasFuera, [18, 50, 24, 50, 22]);
+
+  // 5) Lista sin stock (solo si había lista)
+  if (sinStockLista.length) hoja('Lista sin stock', [['Código', 'Descripción', 'Categoría'], ...sinStockLista.map(e => [e.codigo, e.descripcion, e.categoria])], [18, 50, 24]);
+
+  XLSX.writeFile(wb, cfNombreArchivo('ConteoFinal', 'xlsx'));
+  cfMsg('cfDifMsg', `Excel final generado (${todas.length} códigos, ${lineas.length} líneas de ubicación${fuera.length ? ', ' + fuera.length + ' códigos con stock fuera del conteo' : ''}).`, 'ok');
+}
+
+// Último conteo de cada código (hoja CONTEO_ULTIMO): sirve para saber qué códigos con stock llevan tiempo sin contarse.
+async function cfExcelUltimoConteo() {
+  if (typeof XLSX === 'undefined') { cfMsg('cfDifMsg', 'No se pudo cargar la librería de Excel (revise la conexión a internet).', 'err'); return; }
+  cfMsg('cfDifMsg', 'Consultando el último conteo de cada código…');
+  try {
+    const resp = await fetch(conToken(GS_URL + '?tipo=CONTEO_ULTIMOS&t=' + Date.now()));
+    const json = await leerRespuestaBackend(resp);
+    if (json.status !== 'ok') throw new Error(json.mensaje || 'Error desconocido');
+    const ult = new Map((json.datos || []).map(u => [cfClaveCod(u.codigo), u]));
+    const cat = new Map();
+    (typeof datosCodigos !== 'undefined' ? datosCodigos : []).forEach(c => cat.set(cfClaveCod(c.codigo), c));
+    // stock actual por código (suma de ubicaciones)
+    const stock = new Map();
+    (typeof datosInventario !== 'undefined' ? datosInventario : []).forEach(x => {
+      const k = cfClaveCod(x.codigo); if (!k) return;
+      const e = stock.get(k) || { codigo: String(x.codigo).trim(), descripcion: x.descripcion || '', categoria: x.categoria || '', stock: 0 };
+      e.stock += Number(x.stock) || 0;
+      if (!e.descripcion && x.descripcion) e.descripcion = x.descripcion;
+      if (!e.categoria && x.categoria) e.categoria = x.categoria;
+      stock.set(k, e);
+    });
+    const filas = [];
+    stock.forEach((e, k) => {
+      if (!(e.stock > 0)) return;
+      const c = cat.get(k), u = ult.get(k);
+      filas.push([e.codigo, e.descripcion || (c && c.descripcion) || '', e.categoria || (c && c.categoria) || '', cfRedondear(e.stock),
+        u ? u.fecha : '', u ? u.conteo : '', u ? u.contado : '', u ? u.diferencia : '', u ? 'Contado' : 'Sin conteo registrado']);
+    });
+    filas.sort((a, b) => cfCmpNat(a[0], b[0]));
+    const cab = ['Código', 'Descripción', 'Categoría', 'Stock actual', 'Último conteo', 'Conteo (ID)', 'Contado', 'Diferencia', 'Estado'];
+    const ws = XLSX.utils.aoa_to_sheet([cab, ...filas]);
+    ws['!cols'] = [18, 50, 24, 12, 14, 12, 10, 11, 24].map(w => ({ wch: w }));
+    ws['!autofilter'] = { ref: 'A1:I' + (filas.length + 1) };
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Último conteo');
+    XLSX.writeFile(wb, cfNombreArchivo('UltimoConteo', 'xlsx'));
+    const con = filas.filter(f => f[4]).length;
+    cfMsg('cfDifMsg', `Excel generado: ${filas.length} códigos con stock, ${con} con conteo registrado y ${filas.length - con} sin conteo registrado.`, 'ok');
+  } catch (err) { cfMsg('cfDifMsg', 'No se pudo generar el Excel: ' + err.message, 'err'); }
 }
 
 const MINIMO_STOCK_CATEGORIA_ESPECIAL = 'TUBOS Y ACCESORIOS PVC';
