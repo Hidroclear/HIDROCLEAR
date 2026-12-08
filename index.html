@@ -1299,6 +1299,30 @@
       </div>
       <div class="impcod-msg" id="ccMsg"></div>
     </div>
+    <div class="impcod-card" id="cerosCard">
+      <div class="pendientes-titulo" style="margin-bottom:8px">🔢 Códigos solo numéricos: poner los ceros del B-SIDES</div>
+      <div class="impcod-ayuda">
+        Para dejar de quitarles los ceros a mano. Suba (o pegue) el listado que exporta el B-SIDES, <strong>con los códigos tal como vienen, con sus ceros</strong>.
+        El sistema busca los códigos solo numéricos que tiene sin ceros (por ejemplo <strong>806020</strong>) y los cambia por el del listado (<strong>000806020</strong>) en existencias, catálogo,
+        <strong>historial de movimientos</strong>, reservas, pedidos, recetas y conteos. El historial y el stock no se pierden: quedan ligados al código nuevo. Antes de cambiar nada verá la lista completa para revisarla.
+        Los códigos con letras no se tocan.
+      </div>
+      <div class="form-field" style="margin-bottom:10px"><label>Listado del B-SIDES (Excel o CSV)</label><input type="file" id="cerosArchivo" accept=".xlsx,.xls,.csv" onchange="cerosLeerArchivo(this)"></div>
+      <div class="form-field" style="margin-bottom:10px"><label>…o péguelo aquí (columna de códigos o las columnas Artículo | Descripción | Categoría)</label><textarea class="impcod-textarea" id="cerosTexto" style="min-height:80px" placeholder="Pegue aquí (Ctrl+V)..." oninput="cerosReiniciar(true)" spellcheck="false"></textarea></div>
+      <div class="impcod-acciones" style="margin-top:0">
+        <button class="btn-registrar" type="button" id="btnCerosRevisar" onclick="cerosRevisar()">🔍 Revisar cambios</button>
+      </div>
+      <div class="impcod-msg" id="cerosMsg"></div>
+      <div id="cerosResultado" class="hidden" style="margin-top:14px">
+        <div class="impcod-resumen" id="cerosChips"></div>
+        <div class="impcod-tabla-wrap"><table><thead><tr><th>Código actual</th><th>Código nuevo (B-SIDES)</th><th style="text-align:right">Existencias</th><th style="text-align:right">Historial</th><th style="text-align:right">Otros</th></tr></thead><tbody id="cerosTbody"></tbody></table></div>
+        <div class="impcod-ayuda" id="cerosAvisos" style="margin-top:10px"></div>
+        <div class="impcod-acciones">
+          <button class="btn-limpiar" type="button" id="btnCerosExcel" onclick="cerosExcel()">📗 Excel con las equivalencias</button>
+          <button class="btn-registrar" type="button" id="btnCerosAplicar" onclick="cerosAplicar()">✅ Cambiar los códigos</button>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -4757,8 +4781,17 @@ async function revisarImportarCodigos() {
   btn.textContent = '🔍 Revisar';
 
   const existentes = new Set(catalogo.map(c => String(c.codigo || '').trim().toUpperCase()));
-  const nuevos = parsed.filas.filter(f => !existentes.has(f.codigo));
-  const yaExisten = parsed.filas.length - nuevos.length;
+  const sinCeros = c => /^\d+$/.test(c) ? (c.replace(/^0+/, '') || '0') : null;
+  const numericosExistentes = new Map();
+  catalogo.forEach(c => { const k = String(c.codigo || '').trim().toUpperCase(), n = sinCeros(k); if (n !== null && !numericosExistentes.has(n)) numericosExistentes.set(n, k); });
+  const otraForma = [];
+  const nuevos = parsed.filas.filter(f => {
+    if (existentes.has(f.codigo)) return false;
+    const n = sinCeros(f.codigo);
+    if (n !== null && numericosExistentes.has(n)) { otraForma.push({ codigo: f.codigo, sistema: numericosExistentes.get(n) }); return false; }
+    return true;
+  });
+  const yaExisten = parsed.filas.length - nuevos.length - otraForma.length;
   importarCodigosNuevos = nuevos;
 
   const resumen = document.getElementById('impCodResumen');
@@ -4774,6 +4807,7 @@ async function revisarImportarCodigos() {
   };
   chip('nuevo', nuevos.length, nuevos.length === 1 ? 'código nuevo' : 'códigos nuevos');
   chip('', yaExisten, 'ya existían (no se tocan)');
+  if (otraForma.length) chip('aviso', otraForma.length, 'ya existen escritos con otros ceros (no se agregan; ej. ' + otraForma[0].codigo + ' ya está como ' + otraForma[0].sistema + '). Use "Cambiar código → Códigos solo numéricos" para igualarlos');
   if (parsed.repetidas) chip('aviso', parsed.repetidas, 'repetidos en lo pegado (se ignoran)');
   if (parsed.invalidas) chip('aviso', parsed.invalidas, 'filas sin código (se ignoran)');
 
@@ -8828,6 +8862,131 @@ async function cfExcelUltimoConteo() {
     const con = filas.filter(f => f[4]).length;
     cfMsg('cfDifMsg', `Excel generado: ${filas.length} códigos con stock, ${con} con conteo registrado y ${filas.length - con} sin conteo registrado.`, 'ok');
   } catch (err) { cfMsg('cfDifMsg', 'No se pudo generar el Excel: ' + err.message, 'err'); }
+}
+
+
+// ---------------------------------------------------------------- códigos solo numéricos con ceros (B-SIDES)
+let cerosCodigos = [];      // códigos del listado, tal como vienen (con sus ceros)
+let cerosVista = null;      // respuesta de la revisión
+let cerosEnCurso = false;
+
+function cerosMsg(t, err) { const el = document.getElementById('cerosMsg'); el.textContent = t || ''; el.className = 'impcod-msg ' + (err ? 'usr-msg-err' : 'usr-msg-ok'); }
+function cerosReiniciar(soloVista) {
+  cerosVista = null;
+  document.getElementById('cerosResultado').classList.add('hidden');
+  if (!soloVista) { cerosCodigos = []; document.getElementById('cerosArchivo').value = ''; document.getElementById('cerosTexto').value = ''; }
+  cerosMsg('');
+}
+
+// Lee la columna de códigos del Excel/CSV como TEXTO (raw:false) para que un código como 000806020 conserve sus ceros.
+async function cerosLeerArchivo(input) {
+  cerosReiniciar(true); cerosCodigos = [];
+  const f = input.files && input.files[0];
+  if (!f) return;
+  if (typeof XLSX === 'undefined') { cerosMsg('No se pudo cargar la librería de Excel (revise la conexión a internet).', true); return; }
+  try {
+    const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
+    const filas = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' });
+    const norm = t => String(t == null ? '' : t).trim().toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const cab = (filas[0] || []).map(norm);
+    let col = 0, desde = 0;
+    const idx = cab.findIndex(t => /^(CODIGO|COD|ARTICULO|ITEM|SKU|NUMERO DE PARTE)\b/.test(t));
+    if (idx >= 0) { col = idx; desde = 1; }
+    const vistos = new Set();
+    for (let i = desde; i < filas.length; i++) {
+      const v = String((filas[i] || [])[col] == null ? '' : filas[i][col]).replace(/ /g, ' ').trim().toUpperCase();
+      if (v && !vistos.has(v)) { vistos.add(v); cerosCodigos.push(v); }
+    }
+    cerosMsg(cerosCodigos.length ? `✔ ${cerosCodigos.length} códigos leídos de "${f.name}".` : 'No se encontró ningún código en el archivo.', !cerosCodigos.length);
+  } catch (err) { cerosMsg('No se pudo leer el archivo: ' + err.message, true); }
+}
+
+function cerosCodigosParaEnviar() {
+  if (cerosCodigos.length) return cerosCodigos;
+  const t = document.getElementById('cerosTexto').value;
+  return t.trim() ? parsearReporteCodigos(t).filas.map(f => f.codigo) : [];
+}
+
+async function cerosPeticion(extra) {
+  const resp = await fetch(GS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: cuerpoConToken(Object.assign({ tipo_peticion: 'CODIGOS_CEROS', codigos: cerosCodigosParaEnviar() }, extra || {})) });
+  return leerRespuestaBackend(resp);
+}
+
+async function cerosRevisar() {
+  if (cerosEnCurso) return;
+  const codigos = cerosCodigosParaEnviar();
+  cerosReiniciar(true);
+  if (!codigos.length) { cerosMsg('Suba el listado del B-SIDES o péguelo en el cuadro.', true); return; }
+  const btn = document.getElementById('btnCerosRevisar');
+  cerosEnCurso = true; btn.disabled = true; btn.textContent = 'Revisando…';
+  try {
+    const r = await cerosPeticion({ fase: 'revisar' });
+    if (r.status !== 'ok') throw new Error(r.mensaje || 'Error desconocido');
+    cerosVista = r;
+    cerosPintar(r);
+  } catch (err) {
+    if (err.message !== 'SESION_EXPIRADA') cerosMsg('No se pudo revisar: ' + err.message + '. Si acaba de actualizar la app, confirme que el Apps Script también se actualizó (nueva versión).', true);
+  } finally { cerosEnCurso = false; btn.disabled = false; btn.textContent = '🔍 Revisar cambios'; }
+}
+
+function cerosPintar(r) {
+  const rs = r.resumen;
+  const chips = document.getElementById('cerosChips'); chips.innerHTML = '';
+  const chip = (clase, n, t) => { const d = document.createElement('div'); d.className = 'impcod-chip ' + clase; const s = document.createElement('strong'); s.textContent = n; d.appendChild(s); d.appendChild(document.createTextNode(' ' + t)); chips.appendChild(d); };
+  chip('nuevo', rs.cambios, rs.cambios === 1 ? 'código a cambiar' : 'códigos a cambiar');
+  chip('', rs.sin_cambio, 'ya coinciden con el listado');
+  chip('', rs.solo_listado, 'del listado no están en el sistema');
+  if (rs.conflictos) chip('aviso', rs.conflictos, 'con conflicto (no se tocan)');
+  if (rs.ambiguos) chip('aviso', rs.ambiguos, 'ambiguos (no se tocan)');
+  const tb = document.getElementById('cerosTbody');
+  tb.innerHTML = (r.cambios || []).map(c => `<tr><td>${cfEsc(c.viejo)}</td><td><b>${cfEsc(c.nuevo)}</b></td><td style="text-align:right">${c.existencias}</td><td style="text-align:right">${c.historial}</td><td style="text-align:right">${c.catalogo + c.reservas + c.pedidos + c.recetas + c.conteos}</td></tr>`).join('')
+    || '<tr><td colspan="5">No hay códigos para cambiar.</td></tr>';
+  const av = [];
+  if (!rs.listado_con_ceros) av.push('⚠ El listado no trae ningún código con ceros a la izquierda. Si el B-SIDES los tiene, revise que en su archivo la columna de códigos esté como <b>texto</b> (si Excel la guardó como número, los ceros ya se perdieron).');
+  (r.conflictos || []).slice(0, 15).forEach(c => av.push('⚠ ' + cfEsc(c.motivo) + ' Se omite; si quiere unirlos use "Cambiar código".'));
+  (r.ambiguos || []).slice(0, 15).forEach(a => av.push('⚠ El listado trae dos formas del mismo número (' + cfEsc(a.listado.join(' y ')) + '). Se omite.'));
+  const mas = (r.conflictos || []).length + (r.ambiguos || []).length - 30;
+  if (mas > 0) av.push('… y ' + mas + ' casos dudosos más.');
+  document.getElementById('cerosAvisos').innerHTML = av.join('<br>');
+  document.getElementById('btnCerosAplicar').disabled = !rs.cambios;
+  document.getElementById('btnCerosAplicar').textContent = rs.cambios ? `✅ Cambiar ${rs.cambios} códigos` : 'No hay nada que cambiar';
+  document.getElementById('btnCerosExcel').disabled = !rs.cambios;
+  document.getElementById('cerosResultado').classList.remove('hidden');
+  cerosMsg('');
+}
+
+function cerosExcel() {
+  if (!cerosVista || !(cerosVista.cambios || []).length) return;
+  if (typeof XLSX === 'undefined') { cerosMsg('No se pudo cargar la librería de Excel (revise la conexión a internet).', true); return; }
+  const filas = [['Código actual (sin ceros)', 'Código nuevo (B-SIDES)', 'Existencias', 'Catálogo', 'Historial', 'Reservas', 'Pedidos', 'Recetas', 'Conteos']]
+    .concat(cerosVista.cambios.map(c => [c.viejo, c.nuevo, c.existencias, c.catalogo, c.historial, c.reservas, c.pedidos, c.recetas, c.conteos]));
+  const ws = XLSX.utils.aoa_to_sheet(filas);
+  // Los códigos como TEXTO para que Excel no les quite los ceros al abrirlo.
+  for (let i = 1; i < filas.length; i++) { [0, 1].forEach(c => { const a = XLSX.utils.encode_cell({ r: i, c }); if (ws[a]) { ws[a].t = 's'; ws[a].z = '@'; } }); }
+  ws['!cols'] = [24, 24, 12, 10, 10, 10, 10, 10, 10].map(w => ({ wch: w }));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Equivalencias');
+  XLSX.writeFile(wb, 'Equivalencias_codigos_' + new Date().toISOString().slice(0, 10) + '.xlsx');
+}
+
+async function cerosAplicar() {
+  if (cerosEnCurso || !cerosVista || !cerosVista.resumen.cambios) return;
+  const n = cerosVista.resumen.cambios;
+  const filasHist = cerosVista.cambios.reduce((s, c) => s + c.historial, 0);
+  if (!confirm(`Se van a cambiar ${n} códigos en todo el sistema (incluye ${filasHist} movimientos del historial).\n\nAntes de seguir:\n• Haga una copia del Google Sheet (Archivo → Hacer una copia).\n• Pause los movimientos mientras se hace el cambio.\n• El Excel del inventario también debe quedar con los mismos códigos, o su próximo envío volverá a dejarlos sin ceros.\n\nEl cambio queda anotado en la hoja CAMBIOS_CODIGO. ¿Continuar?`)) return;
+  const btn = document.getElementById('btnCerosAplicar');
+  cerosEnCurso = true; btn.disabled = true; btn.textContent = 'Cambiando… (puede tardar un minuto)';
+  try {
+    const r = await cerosPeticion({ fase: 'aplicar', confirmar: true, esperado: n });
+    if (r.status !== 'ok') throw new Error(r.mensaje || 'Error desconocido');
+    const porHoja = Object.keys(r.filas_por_hoja || {}).map(h => h + ': ' + r.filas_por_hoja[h]).join(' · ');
+    cerosVista = null;
+    document.getElementById('cerosResultado').classList.add('hidden');
+    cerosMsg(`✅ Listo: ${r.resumen.cambios} códigos cambiados. Filas actualizadas — ${porHoja}.`);
+    try { if (typeof cargarDatos === 'function') cargarDatos(); } catch (e) { /* se actualiza solo al recargar */ }
+  } catch (err) {
+    if (err.message !== 'SESION_EXPIRADA') cerosMsg('No se pudo cambiar: ' + err.message, true);
+    btn.disabled = false; btn.textContent = `✅ Cambiar ${n} códigos`;
+  } finally { cerosEnCurso = false; }
 }
 
 const MINIMO_STOCK_CATEGORIA_ESPECIAL = 'TUBOS Y ACCESORIOS PVC';
