@@ -1792,7 +1792,7 @@
              puede exportar todo el detalle del mes de una sola vez. -->
         <div class="rep-sub-header">
           <h3>Movimientos por día — <span id="resumenDiaMesTexto"></span></h3>
-          <button class="btn-limpiar" type="button" onclick="exportarDetalleDiaCompleto()">⬇️ Exportar detalle del mes (CSV)</button>
+          <button class="btn-limpiar" type="button" onclick="exportarDetalleDiaCompleto()">⬇️ Exportar detalle del mes (Excel)</button>
         </div>
         <div class="rep-tabla-wrap">
           <table>
@@ -1803,7 +1803,7 @@
         <div class="rep-detalle-wrap hidden" id="resumenDiaDetalleWrap">
           <div class="rep-detalle-header">
             <h4 id="resumenDiaDetalleTitulo"></h4>
-            <button class="btn-limpiar" type="button" onclick="exportarDetalleDia()">⬇️ Exportar este día (CSV)</button>
+            <button class="btn-limpiar" type="button" onclick="exportarDetalleDia()">⬇️ Exportar este día (Excel)</button>
           </div>
           <div class="rep-tabla-wrap">
             <table>
@@ -1829,7 +1829,7 @@
         <div class="rep-detalle-wrap hidden" id="responsableDetalleWrap">
           <div class="rep-detalle-header">
             <h4 id="responsableDetalleTitulo"></h4>
-            <button class="btn-limpiar" type="button" onclick="exportarDetalleResponsable()">⬇️ Exportar CSV</button>
+            <button class="btn-limpiar" type="button" onclick="exportarDetalleResponsable()">⬇️ Exportar Excel</button>
           </div>
           <div class="rep-tabla-wrap">
             <table>
@@ -1843,7 +1843,7 @@
       <!-- EXISTENCIAS (antes vivía como pantalla de inicio "Consulta de Inventario") -->
       <div class="rep-panel hidden" id="repExistencias">
         <div class="rep-acciones">
-          <button class="btn-limpiar" type="button" onclick="exportarExistencias()">⬇️ Exportar CSV</button>
+          <button class="btn-limpiar" type="button" onclick="exportarExistencias()">⬇️ Exportar Excel</button>
           <button class="btn-limpiar" type="button" onclick="imprimirExistencias()">🖨️ Imprimir</button>
         </div>
         <div class="stats">
@@ -1917,7 +1917,7 @@
           <button class="btn-limpiar" type="button" onclick="limpiarFiltrosConteo()">✕ Limpiar</button>
         </div>
         <div class="rep-acciones">
-          <button class="btn-limpiar" type="button" onclick="exportarReporteActual()">⬇️ Exportar CSV</button>
+          <button class="btn-limpiar" type="button" onclick="exportarReporteActual()">⬇️ Exportar Excel</button>
           <button class="btn-limpiar" type="button" onclick="imprimirReporte()">🖨️ Imprimir</button>
         </div>
         <div class="rep-tabla-wrap">
@@ -1938,7 +1938,7 @@
           <button class="btn-registrar" type="button" onclick="generarReabastos()">Generar</button>
         </div>
         <div class="rep-acciones">
-          <button class="btn-limpiar" type="button" onclick="exportarReporteActual()">⬇️ Exportar CSV</button>
+          <button class="btn-limpiar" type="button" onclick="exportarReporteActual()">⬇️ Exportar Excel</button>
           <button class="btn-limpiar" type="button" onclick="imprimirReporte()">🖨️ Imprimir</button>
         </div>
         <div class="rep-tabla-wrap">
@@ -1959,7 +1959,7 @@
           <button class="btn-registrar" type="button" onclick="generarSugerido()">Generar</button>
         </div>
         <div class="rep-acciones">
-          <button class="btn-limpiar" type="button" onclick="exportarReporteActual()">⬇️ Exportar CSV</button>
+          <button class="btn-limpiar" type="button" onclick="exportarReporteActual()">⬇️ Exportar Excel</button>
           <button class="btn-limpiar" type="button" onclick="imprimirReporte()">🖨️ Imprimir</button>
         </div>
         <div class="rep-tabla-wrap">
@@ -2001,7 +2001,7 @@
           <button class="btn-registrar" type="button" onclick="generarMinMax()">Generar</button>
         </div>
         <div class="rep-acciones">
-          <button class="btn-limpiar" type="button" onclick="exportarReporteActual()">⬇️ Exportar CSV</button>
+          <button class="btn-limpiar" type="button" onclick="exportarReporteActual()">⬇️ Exportar Excel</button>
           <button class="btn-limpiar" type="button" onclick="imprimirReporte()">🖨️ Imprimir</button>
         </div>
         <div class="mm-nota hidden" id="mmResumen"></div>
@@ -2031,7 +2031,7 @@
           <button class="btn-limpiar" type="button" onclick="limpiarFiltrosReceta()">✕ Limpiar</button>
         </div>
         <div class="rep-acciones">
-          <button class="btn-limpiar" type="button" onclick="exportarReporteActual()">⬇️ Exportar CSV</button>
+          <button class="btn-limpiar" type="button" onclick="exportarReporteActual()">⬇️ Exportar Excel</button>
           <button class="btn-limpiar" type="button" onclick="imprimirReporte()">🖨️ Imprimir</button>
           <button class="btn-limpiar" type="button" onclick="imprimirEtiquetaReceta()">🏷️ Imprimir Etiqueta (100x150mm)</button>
           <button class="btn-limpiar hidden" type="button" id="btnEditarReceta" onclick="abrirEditorReceta('EDITAR')">✏️ Editar receta</button>
@@ -9572,22 +9572,28 @@ function renderTablaSugerido(filas) {
   }).join('');
 }
 
-// Descarga CSV con delimitador ";" (Excel en español) y BOM UTF-8 para tildes/ñ correctas.
-// Es el equivalente práctico del botón "EXPORTAR A EXCEL" de la macro (no hay librería .xlsx real aquí).
+// Descarga un Excel (.xlsx) real: cada dato queda en su propia columna sin importar la configuración
+// regional del computador (el CSV con ";" salía todo pegado en una sola columna en Excel configurado con ","),
+// los códigos se guardan como texto (no pierden ceros a la izquierda) y las cantidades como número.
+// Mantiene el nombre exportarCSV para no tocar los demás reportes; el archivo sale con extensión .xlsx.
 function exportarCSV(headers, filas, nombreArchivo) {
-  const BOM = '﻿';
-  const escapar = v => {
-    const s = String(v === undefined || v === null ? '' : v);
-    return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  const textoPuro = /^(CODIGO|DESC|CATEG|UBIC|DOC|RESP|FECHA|TIPO|ESTADO|CLASE|OBSERV|BODEGA)/i;
+  const esNumero = h => !textoPuro.test(String(h || '').trim());
+  const aNum = (v, h) => {
+    if (typeof v === 'string' && esNumero(h) && /^-?\d+(\.\d+)?$/.test(v.trim()) && !/^-?0\d/.test(v.trim())) return Number(v);
+    return v === undefined || v === null ? '' : v;
   };
-  let csv = headers.map(escapar).join(';') + '\n';
-  filas.forEach(fila => { csv += fila.map(escapar).join(';') + '\n'; });
-  const blob = new Blob([BOM + csv], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = nombreArchivo;
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  const datos = [headers].concat(filas.map(f => f.map((v, c) => aNum(v, headers[c]))));
+  if (typeof XLSX === 'undefined') { alert('No se pudo cargar la librería de Excel. Recargue la página (Ctrl+F5) e intente de nuevo.'); return; }
+  const ws = XLSX.utils.aoa_to_sheet(datos);
+  ws['!cols'] = headers.map((h, c) => {
+    let w = String(h).length;
+    for (let r = 1; r < datos.length && r < 500; r++) w = Math.max(w, String(datos[r][c] === undefined ? '' : datos[r][c]).length);
+    return { wch: Math.min(Math.max(w + 2, 10), 60) };
+  });
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Datos');
+  XLSX.writeFile(wb, String(nombreArchivo).replace(/\.csv$/i, '.xlsx'));
 }
 
 function exportarReporteActual() {
