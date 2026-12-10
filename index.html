@@ -918,6 +918,33 @@
   .cf-hoja-resp span.cf-linea.corta { flex: 0 0 85px; }
   .cf-dig-tabla input.cf-cant.pre { background: #fffbe6; border-color: #ffd978; }
   .cf-hoja-tabla td.cf-pre-imp { text-align: center; font-size: 13px; }
+
+  /* Lista de códigos (administración del catálogo) */
+  .lc-wrap { max-width: 1280px; margin: 0 auto; padding: 20px; }
+  .lc-card { background: #fff; border-radius: 14px; box-shadow: 0 2px 10px rgba(10,42,94,.08); padding: 18px 20px; margin-bottom: 16px; }
+  .lc-filtros { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+  .lc-filtros .form-field { flex: 1 1 170px; min-width: 150px; margin: 0; }
+  .lc-filtros .form-field.ancho { flex: 3 1 280px; }
+  .lc-barra { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+  .lc-barra .btn-registrar, .lc-barra .btn-limpiar { margin-top: 0; white-space: nowrap; }
+  .lc-contador { font-size: 13px; color: var(--texto-suave); margin-left: auto; }
+  .lc-tabla-wrap { border: 1px solid #e0eaf5; border-radius: 10px; max-height: 62vh; overflow: auto; margin-top: 12px; }
+  .lc-tabla { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .lc-tabla th { background: #0a2a5e; color: #fff; padding: 8px 10px; text-align: left; position: sticky; top: 0; z-index: 1; white-space: nowrap; }
+  .lc-tabla td { padding: 6px 10px; border-bottom: 1px solid #e0eaf5; vertical-align: middle; }
+  .lc-tabla tr:nth-child(even) td { background: #f5f9ff; }
+  .lc-tabla tr.inactivo td { color: #8a93a3; background: #f4f4f6; }
+  .lc-tabla td.cod { font-weight: 700; white-space: nowrap; }
+  .lc-tabla td.num { text-align: right; white-space: nowrap; }
+  .lc-tabla input[type=text] { width: 100%; border: 1.5px solid #c5d5ea; border-radius: 6px; padding: 5px 8px; font-size: 13px; }
+  .lc-acc { white-space: nowrap; }
+  .lc-acc button { border: 1px solid #c5d5ea; background: #fff; border-radius: 6px; padding: 4px 9px; font-size: 12.5px; cursor: pointer; margin-right: 4px; }
+  .lc-acc button:hover:not(:disabled) { background: #eef4fb; }
+  .lc-acc button:disabled { opacity: .45; cursor: not-allowed; }
+  .lc-acc button.pri { background: #0a2a5e; color: #fff; border-color: #0a2a5e; }
+  .lc-estado { display: inline-block; padding: 2px 9px; border-radius: 20px; font-size: 11.5px; font-weight: 700; }
+  .lc-estado.act { background: #d9f7ea; color: #0a7a4b; } .lc-estado.ina { background: #e6e8ee; color: #5b6475; }
+  .lc-aviso { font-size: 12.5px; color: var(--texto-suave); line-height: 1.5; }
 </style>
 </head>
 <body>
@@ -978,6 +1005,7 @@
     <button class="sb-item hidden" id="btnImportarCodigos" onclick="mostrarSeccion('importarcodigos', this)"><span class="ic">📥</span> Importar Códigos</button>
     <button class="sb-item hidden" id="btnUsuariosAdmin" onclick="mostrarSeccion('usuarios', this)"><span class="ic">👥</span> Usuarios</button>
     <button class="sb-item hidden" id="btnCambiarCodigo" onclick="mostrarSeccion('cambiarcodigo', this)"><span class="ic">🔁</span> Cambiar código</button>
+    <button class="sb-item hidden" id="btnListaCodigos" onclick="mostrarSeccion('listacodigos', this)"><span class="ic">📚</span> Lista de códigos</button>
     <button class="sb-item hidden" id="btnConteoFisico" onclick="mostrarSeccion('conteofisico', this)"><span class="ic">📋</span> Conteo Físico</button>
     <div class="sb-section-label">Solicitudes</div>
     <button class="sb-item hidden" id="btnPedidos" onclick="mostrarSeccion('pedidos', this)"><span class="ic">🛒</span> Solicitud de Materiales</button>
@@ -1326,6 +1354,42 @@
   </div>
 </div>
 
+
+
+<!-- SECCIÓN LISTA DE CÓDIGOS (solo administrador): catálogo completo para buscar, editar descripción/categoría e
+     inactivar/reactivar códigos (de a uno o varios). Un código inactivo conserva su historial pero deja de salir en
+     búsquedas, movimientos y etiquetas. Ver lcInicializar. -->
+<div id="seccionListaCodigos" class="hidden">
+  <div class="lc-wrap">
+    <div class="lc-card">
+      <div class="pendientes-titulo" style="margin-bottom:6px">📚 Lista de códigos</div>
+      <div class="lc-aviso" style="margin-bottom:12px">Todo el catálogo, incluso los códigos sin stock. Puede corregir la <b>descripción</b> y la <b>categoría</b>, o <b>inactivar</b> los códigos que ya no se usan: dejan de aparecer en búsquedas, movimientos y etiquetas, pero su historial se conserva y se pueden reactivar. Solo se inactiva un código con stock en cero. Para cambiar el código en sí use "Cambiar código".</div>
+      <div class="lc-filtros">
+        <div class="form-field ancho"><label>Buscar</label><input type="text" id="lcBuscar" placeholder="Código o descripción…" autocomplete="off" oninput="lcFiltrarDebounce()"></div>
+        <div class="form-field"><label>Categoría</label><select id="lcCategoria" onchange="lcFiltrar()"></select></div>
+        <div class="form-field"><label>Estado</label><select id="lcEstado" onchange="lcFiltrar()"><option value="act">Activos</option><option value="ina">Inactivos</option><option value="todos">Todos</option></select></div>
+        <div class="form-field"><label>Stock</label><select id="lcStock" onchange="lcFiltrar()"><option value="">Todos</option><option value="sin">Sin stock</option><option value="con">Con stock</option></select></div>
+      </div>
+      <div class="lc-barra">
+        <button class="btn-limpiar" type="button" onclick="lcSeleccionarVisibles()">☑ Seleccionar todos los visibles</button>
+        <button class="btn-limpiar" type="button" onclick="lcLimpiarSeleccion()">Quitar selección</button>
+        <button class="btn-registrar" type="button" id="lcBtnInactivar" onclick="lcCambiarEstado(null, true)">🚫 Inactivar seleccionados</button>
+        <button class="btn-limpiar" type="button" id="lcBtnReactivar" onclick="lcCambiarEstado(null, false)">♻️ Reactivar seleccionados</button>
+        <button class="btn-limpiar" type="button" onclick="lcCargar(true)">🔄 Actualizar</button>
+        <span class="lc-contador" id="lcContador"></span>
+      </div>
+      <details style="margin-top:10px"><summary style="cursor:pointer;font-size:13px;color:var(--azul)">Seleccionar desde una lista de códigos (pegar)</summary>
+        <textarea class="impcod-textarea" id="lcLista" style="min-height:70px;margin-top:8px" placeholder="Pegue aquí los códigos, uno por línea…" spellcheck="false"></textarea>
+        <div class="impcod-acciones" style="margin-top:6px"><button class="btn-limpiar" type="button" onclick="lcSeleccionarLista()">Seleccionar esos códigos</button></div>
+      </details>
+      <div class="impcod-msg" id="lcMsg" style="margin-top:8px"></div>
+      <div class="lc-tabla-wrap">
+        <table class="lc-tabla"><thead><tr><th style="width:34px"><input type="checkbox" id="lcChkTodos" onchange="lcSeleccionarVisibles(this.checked)" title="Seleccionar visibles"></th><th>Código</th><th>Descripción</th><th>Categoría</th><th style="text-align:right">Stock</th><th>Estado</th><th></th></tr></thead><tbody id="lcTbody"></tbody></table>
+      </div>
+      <div class="impcod-acciones"><button class="btn-limpiar hidden" type="button" id="lcMas" onclick="lcMostrarMas()">Mostrar más</button></div>
+    </div>
+  </div>
+</div>
 
 <!-- SECCIÓN CONTEO FÍSICO (inventario anual): hojas de conteo numeradas (H-0001…) sin stock, pantalla para digitar
      por número de hoja (espejo de la hoja impresa) y reporte de diferencias sobre el stock TOTAL por código con
@@ -2542,6 +2606,7 @@ function mostrarApp() {
     document.getElementById('btnImportarCodigos').classList.remove('hidden');
     document.getElementById('btnUsuariosAdmin').classList.remove('hidden');
     document.getElementById('btnCambiarCodigo').classList.remove('hidden');
+    document.getElementById('btnListaCodigos').classList.remove('hidden');
     document.getElementById('btnEditarReceta').classList.remove('hidden');
     document.getElementById('btnNuevaReceta').classList.remove('hidden');
     // Antes esto solo se pedía hasta que el usuario entraba a Movimientos, así que la
@@ -2619,6 +2684,7 @@ const TITULOS_SECCION = {
   usuarios:    ['HidroClear / Administración', 'Usuarios'],
   cambiarcodigo: ['HidroClear / Administración', 'Cambiar código'],
   conteofisico: ['HidroClear / Inventario', 'Conteo Físico'],
+  listacodigos: ['HidroClear / Administración', 'Lista de códigos'],
   pedidos:     ['HidroClear / Solicitudes',  'Solicitud de Materiales'],
   pendientes:  ['HidroClear / Solicitudes',  'Pedidos Pendientes']
 };
@@ -2638,6 +2704,7 @@ function mostrarSeccion(seccion, el) {
   document.getElementById('seccionUsuarios').classList.add('hidden');
   document.getElementById('seccionCambiarCodigo').classList.add('hidden');
   document.getElementById('seccionConteoFisico').classList.add('hidden');
+  document.getElementById('seccionListaCodigos').classList.add('hidden');
 
   document.querySelectorAll('.sb-item').forEach(i => i.classList.remove('activo'));
   if (el) el.classList.add('activo');
@@ -2669,6 +2736,9 @@ function mostrarSeccion(seccion, el) {
   } else if (seccion === 'pedidos') {
     document.getElementById('seccionPedidos').classList.remove('hidden');
     inicializarPedidos();
+  } else if (seccion === 'listacodigos') {
+    document.getElementById('seccionListaCodigos').classList.remove('hidden');
+    lcInicializar();
   } else if (seccion === 'conteofisico') {
     document.getElementById('seccionConteoFisico').classList.remove('hidden');
     cfInicializar();
@@ -2706,14 +2776,19 @@ function mostrarSeccion(seccion, el) {
 //   que sea no está (todavía) en CODIGOS, y como relleno si a CODIGOS le falta descripción.
 function obtenerCodigosUnicos() {
   const mapa = new Map();
+  // Códigos INACTIVOS (ver "Lista de códigos"): no se ofrecen, salvo que todavía tengan stock.
+  const inactivos = new Set(datosCodigos.filter(c => c.inactivo).map(c => String(c.codigo || '').trim()));
+  const conStock = new Set(datosInventario.filter(d => Number(d.stock) > 0).map(d => String(d.codigo || '').trim()));
   datosCodigos.forEach(c => {
     const codigo = String(c.codigo || '').trim();
     if (!codigo) return;
+    if (inactivos.has(codigo) && !conStock.has(codigo)) return;
     mapa.set(codigo, { codigo, descripcion: c.descripcion || '', categoria: c.categoria || '' });
   });
   datosInventario.forEach(d => {
     const codigo = String(d.codigo || '').trim();
     if (!codigo) return;
+    if (inactivos.has(codigo) && !conStock.has(codigo)) return;
     if (!mapa.has(codigo)) {
       mapa.set(codigo, { codigo, descripcion: d.descripcion || '', categoria: d.categoria || '' });
     } else {
@@ -8989,6 +9064,168 @@ async function cerosAplicar() {
   } finally { cerosEnCurso = false; }
 }
 
+
+// ---------------------------------------------------------------- Lista de códigos (administración del catálogo)
+let lcDatos = [];            // todo el catálogo: { codigo, descripcion, categoria, stock, con_stock, inactivo, sin_catalogo }
+let lcFiltrados = [];
+let lcSel = new Set();       // códigos (mayúsculas) seleccionados
+let lcEditando = '';         // código en edición
+let lcLimite = 200;
+let lcCargado = false;
+let lcTimer = null;
+
+function lcMsg(t, err) { const el = document.getElementById('lcMsg'); el.textContent = t || ''; el.className = 'impcod-msg ' + (err ? 'usr-msg-err' : 'usr-msg-ok'); }
+function lcClave(c) { return String(c == null ? '' : c).trim().toUpperCase(); }
+function lcNorm(t) { return String(t == null ? '' : t).toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+
+function lcInicializar() { lcCargar(false); }
+
+async function lcCargar(manual) {
+  if (lcCargado && !manual) { lcFiltrar(); return; }
+  lcMsg('Cargando el catálogo…');
+  try {
+    const resp = await fetch(conToken(GS_URL + '?tipo=CODIGOS_CATALOGO&t=' + Date.now()));
+    const json = await leerRespuestaBackend(resp);
+    if (json.status !== 'ok') throw new Error(json.mensaje || 'Error desconocido');
+    lcDatos = json.datos || [];
+    lcCargado = true; lcEditando = '';
+    const previa = document.getElementById('lcCategoria').value;
+    const cats = Array.from(new Set(lcDatos.map(c => c.categoria).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'es'));
+    document.getElementById('lcCategoria').innerHTML = '<option value="">Todas</option>' + cats.map(c => `<option value="${cfEsc(c)}">${cfEsc(c)}</option>`).join('');
+    document.getElementById('lcCategoria').value = cats.includes(previa) ? previa : '';
+    lcMsg('');
+    lcFiltrar();
+  } catch (err) {
+    if (err.message !== 'SESION_EXPIRADA') lcMsg('No se pudo cargar: ' + err.message + '. Si acaba de actualizar la app, confirme que el Apps Script también se actualizó (nueva versión).', true);
+  }
+}
+
+function lcFiltrarDebounce() { clearTimeout(lcTimer); lcTimer = setTimeout(lcFiltrar, 180); }
+
+function lcFiltrar() {
+  const q = lcNorm(document.getElementById('lcBuscar').value.trim());
+  const cat = document.getElementById('lcCategoria').value, est = document.getElementById('lcEstado').value, stk = document.getElementById('lcStock').value;
+  const palabras = q ? q.split(/\s+/) : [];
+  lcFiltrados = lcDatos.filter(c => {
+    if (est === 'act' && c.inactivo) return false;
+    if (est === 'ina' && !c.inactivo) return false;
+    if (cat && c.categoria !== cat) return false;
+    if (stk === 'sin' && c.con_stock) return false;
+    if (stk === 'con' && !c.con_stock) return false;
+    if (palabras.length) { const t = lcNorm(c.codigo + ' ' + c.descripcion); if (!palabras.every(p => t.indexOf(p) >= 0)) return false; }
+    return true;
+  });
+  lcLimite = 200;
+  lcRender();
+}
+
+function lcMostrarMas() { lcLimite += 300; lcRender(); }
+
+function lcRender() {
+  const vis = lcFiltrados.slice(0, lcLimite);
+  document.getElementById('lcTbody').innerHTML = vis.map(c => {
+    const k = lcClave(c.codigo), sel = lcSel.has(k), ed = lcEditando === k;
+    const marca = `<td><input type="checkbox" ${sel ? 'checked' : ''} onchange="lcAlternar('${cfEsc(k).replace(/'/g, '&#39;')}', this.checked)"></td>`;
+    const kAttr = cfEsc(c.codigo).replace(/'/g, '&#39;');
+    const estado = `<span class="lc-estado ${c.inactivo ? 'ina' : 'act'}">${c.inactivo ? 'Inactivo' : 'Activo'}</span>${c.sin_catalogo ? ' <span class="lc-aviso" title="Tiene existencias pero no estaba en el catálogo">(sin catálogo)</span>' : ''}`;
+    if (ed) {
+      return `<tr class="${c.inactivo ? 'inactivo' : ''}">${marca}<td class="cod">${cfEsc(c.codigo)}</td>` +
+        `<td><input type="text" id="lcEdDesc" value="${cfEsc(c.descripcion)}" maxlength="200" onkeydown="if(event.key==='Enter')lcGuardar('${kAttr}');if(event.key==='Escape')lcCancelar()"></td>` +
+        `<td><input type="text" id="lcEdCat" value="${cfEsc(c.categoria)}" maxlength="80" list="lcCatLista" onkeydown="if(event.key==='Enter')lcGuardar('${kAttr}');if(event.key==='Escape')lcCancelar()"></td>` +
+        `<td class="num">${cfFmt(c.stock)}</td><td>${estado}</td><td class="lc-acc"><button class="pri" onclick="lcGuardar('${kAttr}')">✔ Guardar</button><button onclick="lcCancelar()">✖</button></td></tr>`;
+    }
+    const botonEstado = c.inactivo
+      ? `<button onclick="lcCambiarEstado(['${kAttr}'], false)" title="Volver a activar este código">♻️ Reactivar</button>`
+      : `<button onclick="lcCambiarEstado(['${kAttr}'], true)" ${c.con_stock ? 'disabled title="Tiene stock: solo se inactiva con stock en cero"' : 'title="Dejar de ofrecer este código"'}>🚫 Inactivar</button>`;
+    return `<tr class="${c.inactivo ? 'inactivo' : ''}">${marca}<td class="cod">${cfEsc(c.codigo)}</td><td>${cfEsc(c.descripcion)}</td><td>${cfEsc(c.categoria)}</td><td class="num">${cfFmt(c.stock)}</td><td>${estado}</td>` +
+      `<td class="lc-acc"><button onclick="lcEditar('${kAttr}')" title="Editar descripción y categoría">✏️ Editar</button>${botonEstado}</td></tr>`;
+  }).join('') || '<tr><td colspan="7" style="padding:18px;text-align:center;color:var(--texto-suave)">No hay códigos con ese filtro.</td></tr>';
+  let dl = document.getElementById('lcCatLista');
+  if (!dl) { dl = document.createElement('datalist'); dl.id = 'lcCatLista'; document.body.appendChild(dl); }
+  dl.innerHTML = Array.from(new Set(lcDatos.map(c => c.categoria).filter(Boolean))).map(c => `<option value="${cfEsc(c)}">`).join('');
+  document.getElementById('lcMas').classList.toggle('hidden', lcFiltrados.length <= lcLimite);
+  lcContador();
+}
+
+function lcContador() {
+  document.getElementById('lcContador').textContent = `${lcFiltrados.length} códigos · ${lcSel.size} seleccionados`;
+  const todos = document.getElementById('lcChkTodos');
+  const vis = lcFiltrados.slice(0, lcLimite);
+  if (todos) todos.checked = vis.length > 0 && vis.every(c => lcSel.has(lcClave(c.codigo)));
+}
+
+function lcAlternar(k, marcado) { if (marcado) lcSel.add(k); else lcSel.delete(k); lcContador(); }
+function lcSeleccionarVisibles(marcar) {
+  const m = marcar === undefined ? true : !!marcar;
+  lcFiltrados.slice(0, lcLimite).forEach(c => { if (m) lcSel.add(lcClave(c.codigo)); else lcSel.delete(lcClave(c.codigo)); });
+  lcRender();
+}
+function lcLimpiarSeleccion() { lcSel.clear(); lcRender(); }
+
+function lcSeleccionarLista() {
+  const codigos = document.getElementById('lcLista').value.split(/\r?\n|\t|,|;/).map(lcClave).filter(Boolean);
+  if (!codigos.length) { lcMsg('Pegue al menos un código.', true); return; }
+  const existentes = new Set(lcDatos.map(c => lcClave(c.codigo)));
+  let ok = 0; const faltan = [];
+  codigos.forEach(c => { if (existentes.has(c)) { lcSel.add(c); ok++; } else faltan.push(c); });
+  lcMsg(`${ok} códigos seleccionados.` + (faltan.length ? ` No se encontraron ${faltan.length}: ${faltan.slice(0, 8).join(', ')}${faltan.length > 8 ? '…' : ''}.` : ''), faltan.length > 0 && !ok);
+  document.getElementById('lcEstado').value = 'todos'; document.getElementById('lcBuscar').value = ''; document.getElementById('lcCategoria').value = ''; document.getElementById('lcStock').value = '';
+  lcFiltrar();
+}
+
+function lcEditar(codigo) { lcEditando = lcClave(codigo); lcRender(); const e = document.getElementById('lcEdDesc'); if (e) e.focus(); }
+function lcCancelar() { lcEditando = ''; lcRender(); }
+
+async function lcGuardar(codigo) {
+  const desc = document.getElementById('lcEdDesc').value.replace(/\s+/g, ' ').trim();
+  const cat = document.getElementById('lcEdCat').value.replace(/\s+/g, ' ').trim();
+  if (!desc) { lcMsg('La descripción no puede quedar vacía.', true); return; }
+  lcMsg('Guardando…');
+  try {
+    const resp = await fetch(GS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: cuerpoConToken({ tipo_peticion: 'CODIGO_EDITAR', codigo, descripcion: desc, categoria: cat }) });
+    const json = await leerRespuestaBackend(resp);
+    if (json.status !== 'ok') throw new Error(json.mensaje || 'Error desconocido');
+    const fila = lcDatos.find(c => lcClave(c.codigo) === lcClave(codigo));
+    if (fila) { fila.descripcion = json.descripcion; fila.categoria = json.categoria; fila.sin_catalogo = false; }
+    lcEditando = '';
+    lcMsg(`✅ ${codigo} actualizado.`);
+    lcRender();
+    lcRefrescarApp();
+  } catch (err) { if (err.message !== 'SESION_EXPIRADA') lcMsg('No se pudo guardar: ' + err.message, true); }
+}
+
+// codigos: lista de un solo código (botón de la fila) o null = los seleccionados
+async function lcCambiarEstado(codigos, inactivar) {
+  const lista = (codigos && codigos.length) ? codigos.map(lcClave) : Array.from(lcSel);
+  if (!lista.length) { lcMsg('Seleccione al menos un código (casilla de la izquierda).', true); return; }
+  const verbo = inactivar ? 'INACTIVAR' : 'REACTIVAR';
+  const conStock = inactivar ? lista.filter(k => { const c = lcDatos.find(x => lcClave(x.codigo) === k); return c && c.con_stock; }) : [];
+  const aplicables = lista.length - conStock.length;
+  let msg = `¿${verbo} ${lista.length === 1 ? 'el código ' + lista[0] : lista.length + ' códigos'}?`;
+  if (inactivar) msg += '\n\nDejarán de aparecer en búsquedas, movimientos y etiquetas. El historial se conserva y se pueden reactivar.';
+  if (conStock.length) msg += `\n\n${conStock.length} tienen stock y NO se van a inactivar (solo se inactiva con stock en cero).`;
+  if (inactivar && aplicables === 0) { lcMsg('Ninguno de los seleccionados se puede inactivar: todos tienen stock.', true); return; }
+  if (!confirm(msg)) return;
+  lcMsg('Guardando…');
+  try {
+    const resp = await fetch(GS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: cuerpoConToken({ tipo_peticion: 'CODIGOS_ESTADO', codigos: lista, inactivo: !!inactivar, confirmar: true }) });
+    const json = await leerRespuestaBackend(resp);
+    if (json.status !== 'ok') throw new Error(json.mensaje || 'Error desconocido');
+    const cambiados = new Set(lista); (json.rechazados || []).forEach(r => cambiados.delete(lcClave(r.codigo)));
+    lcDatos.forEach(c => { if (cambiados.has(lcClave(c.codigo))) c.inactivo = !!inactivar; });
+    lista.forEach(k => lcSel.delete(k));
+    let t = `✅ ${json.cambiados} ${inactivar ? 'inactivados' : 'reactivados'}.`;
+    if (json.ya_estaban) t += ` ${json.ya_estaban} ya estaban así.`;
+    if (json.rechazados_total) t += ` ${json.rechazados_total} no se pudieron: ` + json.rechazados.slice(0, 5).map(r => r.codigo + ' (' + r.motivo + ')').join(' · ') + (json.rechazados_total > 5 ? '…' : '');
+    lcMsg(t, !json.cambiados && json.rechazados_total > 0);
+    lcFiltrar();
+    lcRefrescarApp();
+  } catch (err) { if (err.message !== 'SESION_EXPIRADA') lcMsg('No se pudo guardar: ' + err.message, true); }
+}
+
+// Que las búsquedas, movimientos y etiquetas vean el cambio sin tener que recargar la página.
+function lcRefrescarApp() { try { if (typeof cargarDatos === 'function') cargarDatos(); } catch (e) { /* se actualiza al recargar */ } }
+
 const MINIMO_STOCK_CATEGORIA_ESPECIAL = 'TUBOS Y ACCESORIOS PVC';
 
 function buscarPrimeraUbicacionPorTipo(filasCodigo, tipo, requiereStock) {
@@ -9250,7 +9487,7 @@ function generarMinMax() {
   const filtroEstado = document.getElementById('mmFiltroEstado').value;
   const filtroDemanda = document.getElementById('mmFiltroDemanda').value;
   const r = calcularMinMax({
-    movimientos: movimientosHistorial, inventario: datosInventario, catalogo: datosCodigos, reservas: reservasPorCodigo,
+    movimientos: movimientosHistorial, inventario: (() => { const ina = new Set(datosCodigos.filter(c => c.inactivo).map(c => String(c.codigo || '').trim())); return datosInventario.filter(d => !ina.has(String(d.codigo || '').trim()) || Number(d.stock) > 0); })(), catalogo: datosCodigos.filter(c => !c.inactivo), reservas: reservasPorCodigo,
     esIncompleto: esUbicacionIncompleto,
     ltGeneral: p.ltGeneral, ltCategoria: p.ltCategoria, cobertura: p.cobertura, desde: p.desde,
     incluirSinConsumo: document.getElementById('mmSinConsumo').checked, hoy: new Date()
