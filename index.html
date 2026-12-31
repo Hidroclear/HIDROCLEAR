@@ -1540,6 +1540,20 @@
           <div class="cf-resumen" id="cfAjResumen" style="margin-top:8px"></div>
           <div class="cf-ayuda" id="cfAjOmitidos"></div>
           <div class="cf-tabla-scroll rep-tabla-wrap hidden" id="cfAjWrap" style="max-height:50vh"><table><thead><tr><th>Código</th><th>Descripción</th><th>Ubicación</th><th style="text-align:right">En la foto</th><th style="text-align:right">Contado</th><th style="text-align:right">Ajuste</th><th style="text-align:right">Stock actual</th><th style="text-align:right">Quedará</th></tr></thead><tbody id="cfAjTbody"></tbody></table></div>
+          <div id="cfRevBox" class="hidden" style="margin-top:16px;border-top:2px solid #f0c4c9;padding-top:12px">
+            <div style="font-weight:700;color:#b3202f;margin-bottom:6px">↩️ Deshacer los ajustes de este conteo</div>
+            <div class="cf-ayuda">Úselo si este conteo se hizo mal y ya se aplicaron sus ajustes. Cada ajuste se revierte con el movimiento contrario (si subió, baja; si bajó, sube) sobre el stock de <b>hoy</b>, así que lo que se movió después NO se pisa: el inventario queda como si el ajuste nunca se hubiera aplicado. En el historial quedan ambos movimientos ("AJUSTE INVENTARIO" y "REVERSA AJUSTE INVENTARIO"). Si una línea ya no se puede revertir (ya se vendió lo que el ajuste había sumado), se deja como está y se informa; podrá intentarlo de nuevo más adelante. Pasos: 1) <b>Revisar reversa</b>; 2) revise la lista; 3) <b>Deshacer estos ajustes</b>.</div>
+            <div class="cf-fila">
+              <button class="btn-registrar" type="button" onclick="cfRevisarReversa()">🔍 Revisar reversa</button>
+              <button class="btn-registrar" type="button" id="cfBtnRevertir" onclick="cfRevertirAjustes()" disabled title="Primero pulse Revisar reversa" style="background:#b3202f">↩️ Deshacer estos ajustes</button>
+              <button class="btn-limpiar hidden" type="button" id="cfBtnExcelRev" onclick="cfExcelReversa()">📗 Excel de la reversa</button>
+            </div>
+            <div class="cf-msg" id="cfRevMsg"></div>
+            <div class="cf-resumen" id="cfRevResumen" style="margin-top:8px"></div>
+            <div class="cf-ayuda" id="cfRevOmitidos"></div>
+            <div class="cf-tabla-scroll rep-tabla-wrap hidden" id="cfRevWrap" style="max-height:50vh"><table><thead><tr><th>Código</th><th>Descripción</th><th>Ubicación</th><th style="text-align:right">Ajuste aplicado</th><th style="text-align:right">Stock actual</th><th style="text-align:right">Reversa</th><th style="text-align:right">Stock después</th></tr></thead><tbody id="cfRevTbody"></tbody></table></div>
+          </div>
+
         </div>
       </div>
     </div>
@@ -7943,7 +7957,7 @@ async function cfCargarLista(preferido) {
     cfLista = json.datos || [];
     const sel = document.getElementById('cfSelConteo');
     sel.innerHTML = cfLista.length
-      ? cfLista.map(c => `<option value="${cfEsc(c.id)}">${cfEsc(c.nombre)} (${cfEsc(c.id)})${c.ajustado ? ' — ajustado' : (c.estado === 'CERRADO' ? ' — cerrado' : '')}</option>`).join('')
+      ? cfLista.map(c => `<option value="${cfEsc(c.id)}">${cfEsc(c.nombre)} (${cfEsc(c.id)})${c.ajustado ? ' — ajustado' : (c.revertido ? ' — ajustes revertidos' : (c.estado === 'CERRADO' ? ' — cerrado' : ''))}</option>`).join('')
       : '<option value="">(no hay conteos)</option>';
     if (!cfLista.length) {
       cfDatos = null; cfConteoId = '';
@@ -7997,7 +8011,7 @@ function cfRenderTodo() {
   const c = cfDatos.conteo;
   document.getElementById('cfContenido').classList.remove('hidden');
   const b = document.getElementById('cfBadge');
-  b.textContent = c.ajustado ? 'AJUSTADO' : (c.estado === 'ABIERTO' ? 'ABIERTO' : 'CERRADO');
+  b.textContent = c.ajustado ? 'AJUSTADO' : (c.revertido ? 'AJUSTES REVERTIDOS' : (c.estado === 'ABIERTO' ? 'ABIERTO' : 'CERRADO'));
   b.className = 'cf-badge ' + (c.estado === 'ABIERTO' ? 'abierto' : 'cerrado');
   const bc = document.getElementById('cfBtnCerrar');
   bc.classList.toggle('hidden', !cfEsAdmin() || !!c.ajustado);
@@ -8732,9 +8746,12 @@ function cfRenderAjustesEstado() {
   const c = cfDatos && cfDatos.conteo;
   const ya = !!(c && c.ajustado);
   const av = document.getElementById('cfAjYa');
-  av.textContent = ya ? '✅ ' + (c.nota || 'Los ajustes de este conteo ya fueron aplicados.') : '';
-  av.classList.toggle('hidden', !ya);
+  const rev = !!(c && c.revertido);
+  av.textContent = ya ? '✅ ' + (c.nota || 'Los ajustes de este conteo ya fueron aplicados.') : (rev ? '↩️ ' + String(c.nota || '').split('|')[0].trim() + '. El conteo conserva lo digitado: se puede reabrir, volver a aplicar o eliminar.' : '');
+  av.classList.toggle('hidden', !ya && !rev);
   document.getElementById('cfAjAcciones').classList.toggle('hidden', ya);
+  document.getElementById('cfRevBox').classList.toggle('hidden', !(ya && cfEsAdmin()));
+  cfLimpiarReversa();
   if (ya) cfLimpiarAjustes();
 }
 
@@ -8789,7 +8806,7 @@ async function cfAplicarAjustes() {
   const r = cfAjRevision;
   if (!cfEsAdmin() || !r || !r.lineas.length) return;
   const t = r.totales;
-  if (!confirm(`Se van a aplicar ${t.lineas} ajustes (${t.codigos} códigos): suben ${cfFmt(t.unidades_sube)} unidades y bajan ${cfFmt(t.unidades_baja)}.\n\nQuedan registrados en el historial como "AJUSTE INVENTARIO" y el conteo se cierra. Esto NO se puede deshacer ni repetir.\n\n¿Aplicar ahora?`)) return;
+  if (!confirm(`Se van a aplicar ${t.lineas} ajustes (${t.codigos} códigos): suben ${cfFmt(t.unidades_sube)} unidades y bajan ${cfFmt(t.unidades_baja)}.\n\nQuedan registrados en el historial como "AJUSTE INVENTARIO" y el conteo se cierra. Si después hay que corregirlo, un administrador puede usar "Deshacer los ajustes" de este conteo.\n\n¿Aplicar ahora?`)) return;
   const btn = document.getElementById('cfBtnAplicarAj');
   btn.disabled = true;
   cfMsg('cfAjMsg', 'Aplicando ajustes… (puede tardar unos segundos, no cierre la página)');
@@ -8820,6 +8837,91 @@ function cfExcelAjustes() {
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Ajustes');
   XLSX.writeFile(wb, cfNombreArchivo('AjustesInventario', 'xlsx'));
+}
+
+// ---------------------------------------------------------------- deshacer ajustes (solo administrador)
+let cfRevRevision = null;
+
+function cfLimpiarReversa() {
+  cfRevRevision = null;
+  const b = document.getElementById('cfBtnRevertir'); if (!b) return;
+  b.disabled = true;
+  document.getElementById('cfBtnExcelRev').classList.add('hidden');
+  document.getElementById('cfRevResumen').innerHTML = '';
+  document.getElementById('cfRevOmitidos').innerHTML = '';
+  document.getElementById('cfRevWrap').classList.add('hidden');
+  document.getElementById('cfRevTbody').innerHTML = '';
+  document.getElementById('cfRevMsg').textContent = '';
+}
+
+async function cfRevisarReversa() {
+  if (!cfEsAdmin() || !cfDatos) return;
+  cfLimpiarReversa();
+  cfMsg('cfRevMsg', 'Calculando la reversa…');
+  try {
+    const resp = await fetch(GS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: cuerpoConToken({ tipo_peticion: 'CONTEO_REVERTIR', conteo_id: cfConteoId, solo_revisar: true }) });
+    const json = await leerRespuestaBackend(resp);
+    if (json.status !== 'ok') throw new Error(json.mensaje || 'Error desconocido');
+    cfRevRevision = { lineas: json.lineas || [], noRev: json.no_reversibles || [], noRevTotal: json.no_reversibles_total || 0, totales: json.totales, truncado: !!json.truncado };
+    cfMsg('cfRevMsg', '');
+    cfRenderReversa();
+  } catch (err) {
+    if (err.message !== 'SESION_EXPIRADA') cfMsg('cfRevMsg', 'No se pudo calcular la reversa: ' + err.message + '. Si acaba de actualizar la app, confirme que el Apps Script también se actualizó (nueva versión).', 'err');
+  }
+}
+
+function cfRenderReversa() {
+  const r = cfRevRevision, t = r.totales;
+  document.getElementById('cfRevResumen').innerHTML =
+    `<div class="cf-kpi"><b>${t.lineas}</b>líneas a revertir</div><div class="cf-kpi"><b>${t.codigos}</b>códigos</div><div class="cf-kpi"><b>+${cfFmt(t.unidades_sube)}</b>unidades que suben</div><div class="cf-kpi"><b>−${cfFmt(t.unidades_baja)}</b>unidades que bajan</div>`;
+  const partes = [];
+  if (r.noRevTotal) partes.push(`<b>${r.noRevTotal} línea(s) NO se pueden revertir ahora</b> porque el stock actual es menor que lo que hay que restar (ya se movió después del ajuste): ${cfEsc(r.noRev.slice(0, 20).map(n => n.codigo + ' en ' + n.ubicacion + ' (ajuste +' + cfFmt(n.ajuste) + ', hay ' + cfFmt(n.actual) + ')').join('; '))}${r.noRevTotal > 20 ? '…' : ''}. Se quedan como están; el conteo seguirá como "ajustado" y puede intentarlo de nuevo cuando haya stock.`);
+  if (r.truncado) partes.push('Se muestran las primeras 3000 líneas, pero se revertirán todas.');
+  document.getElementById('cfRevOmitidos').innerHTML = partes.join('<br>');
+  document.getElementById('cfRevTbody').innerHTML = r.lineas.slice(0, 600).map(l =>
+    `<tr><td><b>${cfEsc(l.codigo)}</b></td><td>${cfEsc(l.descripcion)}</td><td>${cfEsc(l.ubicacion)}</td><td style="text-align:right" class="${l.ajuste < 0 ? 'cf-falt' : 'cf-sobr'}">${l.ajuste > 0 ? '+' : ''}${cfFmt(l.ajuste)}</td><td style="text-align:right">${cfFmt(l.actual)}</td><td style="text-align:right" class="${l.reversa < 0 ? 'cf-falt' : 'cf-sobr'}">${l.reversa > 0 ? '+' : ''}${cfFmt(l.reversa)}</td><td style="text-align:right"><b>${cfFmt(l.nuevo)}</b></td></tr>`
+  ).join('') + (r.lineas.length > 600 ? `<tr><td colspan="7">Se muestran las primeras 600 de ${r.lineas.length} (las de mayor cambio). El Excel trae todas.</td></tr>` : '');
+  document.getElementById('cfRevWrap').classList.toggle('hidden', !r.lineas.length);
+  document.getElementById('cfBtnRevertir').disabled = !r.lineas.length;
+  document.getElementById('cfBtnExcelRev').classList.toggle('hidden', !r.lineas.length);
+  if (!r.lineas.length) cfMsg('cfRevMsg', r.noRevTotal ? 'Ninguna línea se puede revertir ahora (el stock actual no alcanza).' : 'No hay ajustes por revertir.', '');
+}
+
+async function cfRevertirAjustes() {
+  const r = cfRevRevision;
+  if (!cfEsAdmin() || !r || !r.lineas.length) return;
+  const t = r.totales;
+  if (!confirm(`Se van a DESHACER ${t.lineas} ajustes (${t.codigos} códigos): suben ${cfFmt(t.unidades_sube)} unidades y bajan ${cfFmt(t.unidades_baja)}.\n\nEl inventario vuelve a como estaba antes de aplicar este conteo (lo que se movió después no se toca). Queda en el historial como "REVERSA AJUSTE INVENTARIO".` + (r.noRevTotal ? `\n\n${r.noRevTotal} línea(s) no se pueden revertir ahora y se quedan como están.` : '') + `\n\n¿Deshacer ahora?`)) return;
+  const btn = document.getElementById('cfBtnRevertir');
+  btn.disabled = true;
+  cfMsg('cfRevMsg', 'Deshaciendo ajustes… (puede tardar unos segundos, no cierre la página)');
+  try {
+    const resp = await fetch(GS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: cuerpoConToken({ tipo_peticion: 'CONTEO_REVERTIR', conteo_id: cfConteoId, confirmar: true, esperado_lineas: t.lineas }) });
+    const json = await leerRespuestaBackend(resp);
+    if (json.status !== 'ok') throw new Error(json.mensaje || 'Error desconocido');
+    const texto = `✅ Ajustes deshechos: ${json.lineas} líneas de ${json.codigos} códigos.` + (json.completo ? ' El inventario quedó como antes de aplicar este conteo.' : ` Quedan ${json.pendientes} línea(s) sin revertir por falta de stock.`);
+    // Lo que la app tenía en memoria (stock, historial) ya no vale: se vuelve a pedir.
+    datosReportesCargados = false; reportesCargaPromise = null; movimientosHistorial = [];
+    try { cargarDatos(); } catch (e2) { /* se actualizará al refrescar */ }
+    await cfCargarDatos(cfConteoId);
+    cfMsg('cfRevMsg', texto, 'ok');
+    cfMsg('cfAjMsg', texto, 'ok');
+  } catch (err) {
+    if (err.message !== 'SESION_EXPIRADA') cfMsg('cfRevMsg', 'No se deshicieron los ajustes: ' + err.message, 'err');
+    btn.disabled = false;
+  }
+}
+
+function cfExcelReversa() {
+  const r = cfRevRevision;
+  if (!r || !r.lineas.length) return;
+  if (typeof XLSX === 'undefined') { cfMsg('cfRevMsg', 'No se pudo cargar la librería de Excel (revise la conexión a internet).', 'err'); return; }
+  const filas = [['Código', 'Descripción', 'Ubicación', 'Ajuste aplicado', 'Stock actual', 'Reversa', 'Stock después'], ...r.lineas.map(l => [l.codigo, l.descripcion, l.ubicacion, l.ajuste, l.actual, l.reversa, l.nuevo])];
+  const ws = XLSX.utils.aoa_to_sheet(filas);
+  ws['!cols'] = [{ wch: 18 }, { wch: 50 }, { wch: 18 }, { wch: 14 }, { wch: 12 }, { wch: 12 }, { wch: 14 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Reversa');
+  XLSX.writeFile(wb, cfNombreArchivo('ReversaAjustes', 'xlsx'));
 }
 
 // Atajo desde lo alto de la pestaña Diferencias: lleva a la tarjeta de ajustes y arranca la revisión.
@@ -8855,7 +8957,7 @@ function cfExcelFinal() {
     ['Conteo físico de inventario — resumen'], [],
     ['Nombre', c.nombre], ['ID', c.id], ['Inicio (foto del stock)', c.fecha], ['Creado por', c.creado_por],
     ['Alcance', alc ? alc[1].trim() : 'Todo el inventario con stock'],
-    ['Estado', ajustado ? 'Ajustes aplicados' : c.estado], ['Ajustes', aplicado ? aplicado[1].trim() : 'Aún no se han aplicado'],
+    ['Estado', ajustado ? 'Ajustes aplicados' : (c.revertido ? 'Ajustes revertidos' : c.estado)], ['Ajustes', ajustado ? (aplicado ? aplicado[1].trim() : 'Aplicados') : (c.revertido ? String(c.nota || '').split('|')[0].trim() : 'Aún no se han aplicado')],
     ['Archivo generado', new Date().toLocaleString('es-CR')], [],
     ['Códigos en el conteo', todas.filter(r => !r.noEstaba).length], ['Códigos contados', contados.length], ['Códigos sin contar', sinContar.length],
     ['Códigos con diferencia', conDif.length], ['Unidades de más (sobrantes)', demas], ['Unidades de menos (faltantes)', menos],
